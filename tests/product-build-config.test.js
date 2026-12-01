@@ -10,7 +10,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
 test('repository is pinned to its approved Brightdesk To Do identity and Node.js runtime', () => {
   assert.equal(pkg.brightdeskAppId, 'todo');
   assert.equal(pkg.version, '0.1.0');
-  assert.equal(pkg.engines.node, '24.22.3');
+  assert.equal(pkg.engines.node, '26.14.0');
   assert.equal(pkg.build.appId, 'org.brightdesk.todo');
   assert.equal(pkg.build.productName, 'Brightdesk To Do');
 });
