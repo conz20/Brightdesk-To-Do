@@ -34,6 +34,9 @@ jobs:
           toolchain: 1.100.1
           components: rustfmt, clippy
 
+      - name: Regenerate lockfile from the pinned package manifest
+        run: npm run lock:prepare
+
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
 
