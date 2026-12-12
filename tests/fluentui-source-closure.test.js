@@ -38,8 +38,8 @@ const pilotFiles = [
 test('the Fluent UI button and checkbox pilot source is present', () => {
   for (const relativePath of pilotFiles) {
     const absolutePath = path.join(vendorRoot, relativePath);
-    assert.ok(fs.existsSync(absolutePath), `Missing pinned Fluent UI source: ${relativePath}`);
-    assert.ok(fs.statSync(absolutePath).isFile(), `Expected a source file: ${relativePath}`);
+    assert.ok(fs.existsSync(absolutePath), 'Missing pinned Fluent UI source: ' + relativePath);
+    assert.ok(fs.statSync(absolutePath).isFile(), 'Expected a source file: ' + relativePath);
   }
 
   assert.ok(fs.existsSync(path.join(vendorRoot, 'LICENSE')), 'The upstream MIT licence notice must remain present.');
@@ -51,7 +51,7 @@ test('every relative import used by the Fluent UI button and checkbox pilot reso
   for (const relativePath of pilotFiles) {
     const absolutePath = path.join(vendorRoot, relativePath);
     const source = fs.readFileSync(absolutePath, 'utf8');
-    const imports = source.matchAll(/(?:from\\s*|import\\s*)['"]([^'"]+)['"]/g);
+    const imports = source.matchAll(/(?:from\s*|import\s*)['"]([^'"]+)['"]/g);
 
     for (const match of imports) {
       const specifier = match[1];
@@ -60,14 +60,14 @@ test('every relative import used by the Fluent UI button and checkbox pilot reso
         continue;
       }
 
-      const resolvedPath = path.resolve(path.dirname(absolutePath), specifier.replace(/\\.js$/, '.ts'));
+      const resolvedPath = path.resolve(path.dirname(absolutePath), specifier.replace(/\.js$/, '.ts'));
       assert.ok(
         resolvedPath.startsWith(vendorRoot + path.sep),
-        `Import escapes the pinned vendor folder: ${relativePath} -> ${specifier}`
+        'Import escapes the pinned vendor folder: ' + relativePath + ' -> ' + specifier
       );
       assert.ok(
         fs.existsSync(resolvedPath),
-        `Unresolved local import: ${relativePath} -> ${specifier}`
+        'Unresolved local import: ' + relativePath + ' -> ' + specifier
       );
     }
   }
