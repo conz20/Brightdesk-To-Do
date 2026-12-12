@@ -121,3 +121,16 @@ The test checks the selected button/checkbox source files, the retained MIT noti
 The selected pilot's external import boundary is currently `@microsoft/fast-element`. The package-level upstream manifest also declares other direct/peer dependencies for the full library; do not add all of them blindly for this subset. Resolve only the dependencies required by the selected source graph, pin exact versions and integrity data, and verify all licences before changing the product manifest or lockfile.
 
 The source snapshot must not be called compile-ready or a working product feature until the focused source test, TypeScript compilation, local bundle, Brightdesk theme, keyboard/accessibility tests and network-disabled packaged-app test all pass.
+
+
+## Pinned source integrity and FAST dependency review — 12 December 2026
+
+The button/checkbox source pilot now has `src/vendor/microsoft/fluentui-web-components/SOURCE_MANIFEST.json`. It records Git blob hashes for all 25 selected Microsoft source files at Fluent UI commit `e94c027c56db4f2b5596fdcec57a2f7486c27ef0`. The matching `tests/fluentui-source-closure.test.js` recomputes each Git blob SHA-1 from the local bytes, checks the exact expected file list and MIT notice, and verifies local relative imports. Both files are identical across the nine existing Microsoft UI import PRs. The same test runs under the existing `npm test` script.
+
+### FAST runtime dependency qualification
+
+The selected button/checkbox source graph imports `@microsoft/fast-element` as its only external module. Microsoft's `microsoft/fast` repository at commit `cc7d9f5c47f8cd36c9b1cd5fc7058db33f8bb2a6` contains `packages/fast-element/package.json` (Git blob `b873eae50763545d2732c39242524009ad6c5ad2`) declaring version `3.1.4`, MIT licence, and no dependencies, peer dependencies or optional dependencies. The Fluent UI Web Components peer range permits FAST Element 3.x.
+
+A separate npm catalogue lookup returned `3.1.0` for `@microsoft/fast-element` and reported zero dependencies. That differs from the FAST repository's current package manifest version. The published tarball version and integrity hash have not been confirmed from registry metadata in this task, so do not add `3.1.4` or a floating range to Brightdesk's `package.json` or lockfile yet. This is a deliberate dependency gate, not a missing source file.
+
+Before runtime integration, confirm an exact published FAST Element 3.x package, record its tarball integrity and MIT notice, lock it in `package.json`/`package-lock.json`, run the licence and audit checks, locally compile/bundle the pilot, map the component tokens to Brightdesk-owned tokens, and verify the packaged Electron renderer with networking disabled. No FAST dependency or renderer code has been added by this source-integrity batch.
