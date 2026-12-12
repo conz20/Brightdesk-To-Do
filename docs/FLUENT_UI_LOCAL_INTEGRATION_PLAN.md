@@ -53,3 +53,42 @@ The package is ESM (`type: module`) and exposes `dist/web-components.js`, `dist/
 ## Current status
 
 **Not integrated yet.** The upstream source snapshot is preserved; the runtime dependency closure, local bundle, Brightdesk theme mapping and packaged Electron verification remain outstanding. This explicit status prevents the source import from being mistaken for a working product feature.
+
+
+## Dependency-closure audit — 12 December 2026
+
+A source-level audit was performed against the copied TypeScript files in this PR and the pinned Microsoft upstream revision above. The result is that the current source snapshot is **not a self-contained or compile-ready copy**. This confirms the integration gate above; do not wire these files into the renderer yet.
+
+### Missing local source dependencies identified
+
+The copied component files import shared package files that are not present in this PR's vendor snapshot, including:
+
+- `fluent-design-system.ts`
+- `patterns/start-end.ts`
+- Utility modules: `apply-mixins.ts`, `autofocus.ts`, `element-internals.ts`, `focusgroup.ts`, `orientation.ts`, `request-idle-callback.ts`, `support.ts`, `template-helpers.ts`, `typings.ts`, `unique-id.ts`, and `whitespace-filter.ts`
+- Component dependencies used by other copied controls: `listbox/` (used by dropdown) and `label/` (used by textarea)
+
+The source import list was also compared with the upstream component folders. Some component definitions import `*.styles.js` and `*.template.js`, but this snapshot contains the generated `*.styles.css` and `*.template.html` files without the corresponding `*.styles.ts` and `*.template.ts` build sources. The button and checkbox source families also do not yet include their `*.definition.ts` registration modules.
+
+### Runtime dependency gap
+
+The pinned upstream package manifest declares these runtime relationships:
+
+| Kind | Package | Upstream declared range |
+| --- | --- | --- |
+| Direct | `@fluentui/tokens` | `^1.0.0-alpha.25` |
+| Direct | `tslib` | `^2.1.0` |
+| Peer | `@microsoft/fast-element` | `^3.0.0` |
+| Peer | `@microsoft/focusgroup-polyfill` | `^1.5.0` |
+
+These dependencies are not currently declared and locked by this product. The upstream ranges must not be copied directly as floating Brightdesk dependency pins. Resolve exact versions and integrity hashes, audit every transitive licence, and update `package.json`, `package-lock.json` and third-party notices together before building a local bundle.
+
+### Required next steps before renderer integration
+
+1. Copy the missing shared source and component dependencies from the exact pinned upstream commit, preserving their file-level copyright/licence notices where applicable.
+2. Complete the component closure for each intended control, including its definition, template and styles source files; do not copy only the rendered HTML/CSS outputs.
+3. Resolve exact dependency versions and lockfile integrity data. Do not use a CDN or network imports at runtime.
+4. Add a test that checks every relative import in the vendored TypeScript tree resolves inside the pinned vendor folder, and separately checks that every external runtime import is declared and locked.
+5. Compile and bundle the selected control set locally, then test it in the packaged Electron app with the network disabled before wiring the To Do task checkbox/action-button pilot to `BrightdeskTodoService`.
+
+**Audit result:** source files copied = yes; relative dependency closure = incomplete; runtime dependency closure = incomplete; renderer integration = not done; offline packaged runtime test = not done.
