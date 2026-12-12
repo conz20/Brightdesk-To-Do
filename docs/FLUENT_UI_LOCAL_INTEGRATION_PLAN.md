@@ -92,3 +92,32 @@ These dependencies are not currently declared and locked by this product. The up
 5. Compile and bundle the selected control set locally, then test it in the packaged Electron app with the network disabled before wiring the To Do task checkbox/action-button pilot to `BrightdeskTodoService`.
 
 **Audit result:** source files copied = yes; relative dependency closure = incomplete; runtime dependency closure = incomplete; renderer integration = not done; offline packaged runtime test = not done.
+
+
+## Follow-up source closure work — 12 December 2026
+
+The first source-copy audit identified missing files. The selected **button and checkbox** source graph has since been extended in commit [6a001c8](https://github.com/conz20/Brightdesk-To-Do/commit/6a001c804c9326a60c611959fedf25b4d3866a41) with 19 exact upstream files:
+
+- Shared Fluent registration, patterns, helper utilities and design-token references.
+- Button definition, TypeScript styles, TypeScript template and registration entry point.
+- Checkbox definition, TypeScript styles, TypeScript template and registration entry point.
+- A source-closure test at `tests/fluentui-source-closure.test.js`.
+
+The test checks the selected button/checkbox source files, the retained MIT notice, every relative source import and the external import boundary. It does not compile TypeScript or verify a running Electron component.
+
+### Updated gap status
+
+| Area | Current state |
+| --- | --- |
+| Button relative TypeScript source imports | Source files now present; guarded by the new test |
+| Checkbox relative TypeScript source imports | Source files now present; guarded by the new test |
+| Other copied Fluent UI component families | Still incomplete; each needs its own closure audit |
+| Runtime package dependencies | Not declared or locked in To Do yet |
+| Brightdesk theme mapping | Not done; Fluent token references need mapping to Brightdesk-owned tokens |
+| Local compile/bundle | Not done |
+| Renderer integration | Not done |
+| Offline packaged-app test | Not done |
+
+The selected pilot's external import boundary is currently `@microsoft/fast-element`. The package-level upstream manifest also declares other direct/peer dependencies for the full library; do not add all of them blindly for this subset. Resolve only the dependencies required by the selected source graph, pin exact versions and integrity data, and verify all licences before changing the product manifest or lockfile.
+
+The source snapshot must not be called compile-ready or a working product feature until the focused source test, TypeScript compilation, local bundle, Brightdesk theme, keyboard/accessibility tests and network-disabled packaged-app test all pass.
