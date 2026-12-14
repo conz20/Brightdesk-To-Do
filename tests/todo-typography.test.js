@@ -67,6 +67,6 @@ test('To Do loads the local typography helper before app.js and applies the save
 test('To Do README describes the local-system Aptos licence boundary', () => {
   const readme = read('README.md');
   assert.match(readme, /font family .* task workspace/i);
-  assert.match(readme, /Aptos is local-system only|Aptos choices are labelled **local system only**/i);
+  assert.match(readme, /local system only/i);
   assert.match(readme, /not copied, redistributed or embedded/i);
 });
