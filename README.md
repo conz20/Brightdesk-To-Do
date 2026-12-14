@@ -53,6 +53,12 @@ These are configured build targets, not confirmation that a package has passed i
 
 **Updates and removal:** The approved product version and feature scope must remain aligned across all operating systems. Update packages must come from the same tested release. Native installation and removal controls can differ by operating system, but the expected outcome is consistent: remove the product without silently deleting local project data. Do not claim update, upgrade or uninstall verification for an operating system until its native workflow has passed.
 
+## Task workspace typography
+
+The task workspace can use one of the approved Brightdesk font families, or Aptos, Aptos Display, Aptos Mono, Aptos Narrow and Aptos Serif when the user has already installed that family locally. Aptos choices are labelled **local system only**; Microsoft font files are not included in Brightdesk installers and are not copied, redistributed or embedded. If an Aptos face is not installed, the local font stack falls back to Inter and the system sans-serif font.
+
+The selection is stored as an app-level display preference in the existing local To Do document state. Task titles, notes, due dates, priorities and completion data are unchanged. No remote font request is made.
+
 ## Current first-use workflows
 
 - Create tasks with a title and optional notes.
@@ -61,6 +67,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Complete, restore and delete tasks.
 - Use My Day, Important, Planned, Tasks and Completed views.
 - Search task titles and notes; keep task data saved on this device.
+- Choose an approved bundled font family or a locally installed Aptos family for the task workspace; the preference is saved on this device and does not change task records.
 
 **Not included in this first version:** Operating-system notifications, recurring reminders, shared task lists, accounts and cloud sync.
 
@@ -130,6 +137,18 @@ The repository has a separate, owner-requested installer workflow for Brightdesk
 Installer files are retained as GitHub Actions artifacts for review. They are not automatically published as customer downloads. Publishing is a separate owner-only action, restricted to an explicit approval from the `main` branch after all platform builds and verification checks pass.
 
 See [the desktop installer guide](docs/DESKTOP-INSTALLERS.md) for product-specific build and verification commands. Build configuration does not prove that installers have already been built, installed, upgraded or removed successfully. The workflow does not request a self-hosted runner or personal computer.
+
+
+## Imported Microsoft source code
+
+This repository preserves selected original source files from Microsoft's MIT-licensed Fluent UI Web Components library under `src/vendor/microsoft/fluentui-web-components/`. They are being held for engineering review and are not yet loaded by the Brightdesk runtime. Before use, the complete FAST and Fluent UI dependency set must be bundled locally, Brightdesk styling and accessibility reviewed, and product tests passed. See [the Microsoft source import map](docs/MICROSOFT_SOURCE_IMPORT_MAP.md) and [the Fluent UI local integration plan](docs/FLUENT_UI_LOCAL_INTEGRATION_PLAN.md).
+
+Brightdesk is an independent product; these source imports do not imply Microsoft affiliation.
+
+
+## Offline font families
+
+Brightdesk To Do includes eight font families for offline typography: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Carter One, Archivo and Geist Mono. Original font files and full OFL 1.1 notices are stored under `src/assets/fonts/` and `src/licenses/fonts/`. Shared `src/fonts.css` exposes local family variables and utility classes. Aptos is a local-system reference only; Brightdesk does not redistribute or bundle Aptos font files.
 
 ## Project #4 activity notifications
 

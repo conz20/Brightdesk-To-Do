@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="design-system.css" />
   <link rel="stylesheet" href="motion.css" />
+  <link rel="stylesheet" href="fonts.css" />
   <link rel="stylesheet" href="vendor/brightdesk-design-system/placeholder.css" />
 </head>
 <body>
@@ -54,7 +55,7 @@
           <button type="button" class="todo-view" data-todo-view="completed">Completed</button>
         </nav>
         <div class="todo-content">
-          <header class="todo-heading"><div><div class="eyebrow">BRIGHTDESK TO DO</div><h2 id="todo-view-title">My Day</h2><p id="todo-view-description">Focus on what you want to get done today.</p></div><span id="todo-task-count" class="todo-count">0 tasks</span></header>
+          <header class="todo-heading"><div><div class="eyebrow">BRIGHTDESK TO DO</div><h2 id="todo-view-title">My Day</h2><p id="todo-view-description">Focus on what you want to get done today.</p></div><div class="todo-heading-actions"><span id="todo-task-count" class="todo-count">0 tasks</span><label class="todo-font-setting"><span>Font family</span><select id="todo-font-family" aria-label="Task workspace font family"><option value="">Theme default (Inter)</option></select></label></div></header>
           <label class="todo-search-label" for="todo-search">Search your tasks</label>
           <input id="todo-search" class="todo-search" type="search" placeholder="Search tasks and notes" autocomplete="off">
           <form id="todo-create-form" class="todo-create-form">
@@ -114,6 +115,7 @@
   <script src="page-layout.js"></script>
   <script src="app-catalog.js"></script>
   <script src="todo-service.js"></script>
+  <script src="todo-typography.js"></script>
   <script src="lists-service.js"></script>
   <script src="forms-service.js"></script>
   <script src="forms-workspace.js"></script>
