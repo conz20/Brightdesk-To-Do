@@ -53,6 +53,12 @@ These are configured build targets, not confirmation that a package has passed i
 
 **Updates and removal:** The approved product version and feature scope must remain aligned across all operating systems. Update packages must come from the same tested release. Native installation and removal controls can differ by operating system, but the expected outcome is consistent: remove the product without silently deleting local project data. Do not claim update, upgrade or uninstall verification for an operating system until its native workflow has passed.
 
+## Task workspace typography
+
+The task workspace can use one of the approved Brightdesk font families, or Aptos, Aptos Display, Aptos Mono, Aptos Narrow and Aptos Serif when the user has already installed that family locally. Aptos choices are labelled **local system only**; Microsoft font files are not included in Brightdesk installers and are not copied, redistributed or embedded. If an Aptos face is not installed, the local font stack falls back to Inter and the system sans-serif font.
+
+The selection is stored as an app-level display preference in the existing local To Do document state. Task titles, notes, due dates, priorities and completion data are unchanged. No remote font request is made.
+
 ## Current first-use workflows
 
 - Create tasks with a title and optional notes.
@@ -61,6 +67,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Complete, restore and delete tasks.
 - Use My Day, Important, Planned, Tasks and Completed views.
 - Search task titles and notes; keep task data saved on this device.
+- Choose an approved bundled font family or a locally installed Aptos family for the task workspace; the preference is saved on this device and does not change task records.
 
 **Not included in this first version:** Operating-system notifications, recurring reminders, shared task lists, accounts and cloud sync.
 
