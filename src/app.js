@@ -42,6 +42,8 @@ const state = {
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
 const pageLayout = window.BrightdeskPageLayout;
 const commonJsonStorage = window.BrightdeskCommonLibs;
+const todoTypography = window.BrightdeskTodoTypography;
+if (!todoTypography) throw new Error('Brightdesk To Do typography helper was not loaded.');
 if (!commonJsonStorage) throw new Error('Brightdesk common storage helper was not loaded.');
 
 function clone(value) { return commonJsonStorage.cloneJsonValue(value); }
@@ -386,6 +388,11 @@ function replaceTodoTask(id, patch) {
   saveTodoTasks(); renderTodoWorkspace();
 }
 function renderTodoWorkspace() {
+  const todoDocument = activeDoc();
+  const todoContent = $('todo-wrap').querySelector('.todo-content');
+  const fontSelect = $('todo-font-family');
+  if (todoContent) todoContent.style.fontFamily = todoTypography.fontFamilyStack(todoDocument?.fontFamily);
+  if (fontSelect) fontSelect.value = todoTypography.getTodoFontFamily(todoDocument) || '';
   const view = state.todoView || 'my-day';
   const titles = { 'my-day': 'My Day', important: 'Important', planned: 'Planned', tasks: 'Tasks', completed: 'Completed' };
   const descriptions = { 'my-day': 'Focus on what you want to get done today.', important: 'Keep your most important tasks close.', planned: 'See tasks that have a due date.', tasks: 'Everything you still need to do.', completed: 'Look back at what you have finished.' };
@@ -920,6 +927,26 @@ $('doc-title').addEventListener('change',()=>{activeDoc().title=$('doc-title').v
 editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist();});
 $('notes-editor').addEventListener('input',()=>{activeDoc().text=$('notes-editor').value;persist();});
 $('todo-create-form').addEventListener('submit', createTodoTask);
+function setupTodoFontSelector() {
+  const select = $('todo-font-family');
+  if (!select) return;
+  todoTypography.FONT_FAMILIES.forEach(family => {
+    const option = document.createElement('option');
+    option.value = family;
+    option.textContent = todoTypography.fontFamilyLabel(family);
+    select.append(option);
+  });
+  select.addEventListener('change', () => {
+    const todoDocument = activeDoc();
+    state.docs.todo = todoTypography.setTodoFontFamily(todoDocument, select.value);
+    persist();
+    renderTodoWorkspace();
+    $('todo-status').textContent = select.value
+      ? select.value + ' selected for the task workspace'
+      : 'Theme font restored for the task workspace';
+  });
+}
+setupTodoFontSelector();
 $('todo-search').addEventListener('input', event => { state.todoQuery = event.target.value; renderTodoWorkspace(); });
 document.querySelectorAll('[data-todo-view]').forEach(button => button.addEventListener('click', () => { state.todoView = button.dataset.todoView; renderTodoWorkspace(); }));
 $('lists-new-list-form').addEventListener('submit', createBrightdeskList);
