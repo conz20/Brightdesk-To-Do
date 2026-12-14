@@ -5,7 +5,7 @@ const defaults = {
   sheets: { title: 'Untitled spreadsheet', cells: Array.from({ length: 20 }, () => Array(12).fill('')) },
   slides: { title: 'Untitled presentation', slides: [{ title: 'Your presentation title', body: 'Add a subtitle or a few words to introduce your idea.' }], current: 0 },
   notes: { title: 'Untitled note', text: '' },
-  todo: { title: 'My tasks', tasks: [], fontFamily: null },
+  todo: { title: 'My tasks', tasks: [] },
   lists: { title: 'My lists', lists: [] },
   forms: { title: 'My forms' },
   planner: { title: 'My plans' },
