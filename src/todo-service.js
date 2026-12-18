@@ -2,6 +2,7 @@
   'use strict';
 
   const priorities = new Set(['low', 'normal', 'high']);
+  const repeats = new Set(['daily', 'weekdays', 'weekly', 'monthly', 'yearly']);
 
   function timestamp(value) {
     const date = value instanceof Date ? value : new Date(value || Date.now());
@@ -39,6 +40,73 @@
     return `task-${Date.now()}-${Math.random().toString(16).slice(2)}`;
   }
 
+  function validateRepeat(value) {
+    const repeat = value || '';
+    if (repeat && !repeats.has(repeat)) throw new Error('Choose how often this task should repeat.');
+    return repeat;
+  }
+
+  function validateReminder(value) {
+    if (!value) return null;
+    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value) || Number.isNaN(new Date(value).getTime())) {
+      throw new Error('Enter a valid reminder date and time.');
+    }
+    return value;
+  }
+
+  const dayText = date => date.toISOString().slice(0, 10);
+  const localToday = () => new Date().toLocaleDateString('en-CA');
+
+  // anchorDay keeps a task from the 31st on the 31st, even after a shorter month.
+  function nextDueDate(dueDate, repeat, anchorDay = Number(dueDate.slice(8))) {
+    const date = new Date(`${dueDate}T00:00:00.000Z`);
+    if (repeat === 'monthly' || repeat === 'yearly') {
+      const month = date.getUTCMonth() + (repeat === 'monthly' ? 1 : 12);
+      const lastDay = new Date(Date.UTC(date.getUTCFullYear(), month + 1, 0)).getUTCDate();
+      return dayText(new Date(Date.UTC(date.getUTCFullYear(), month, Math.min(anchorDay, lastDay))));
+    }
+    date.setUTCDate(date.getUTCDate() + (repeat === 'weekly' ? 7 : 1));
+    if (repeat === 'weekdays') while ([0, 6].includes(date.getUTCDay())) date.setUTCDate(date.getUTCDate() + 1);
+    return dayText(date);
+  }
+
+  function stepText(value) {
+    const text = String(value ?? '').trim();
+    if (!text) throw new Error('Write something for this step.');
+    if (text.length > 240) throw new Error('Steps must be 240 characters or fewer.');
+    return text;
+  }
+  const stepsOf = task => (Array.isArray(task.steps) ? task.steps : []);
+
+  function addStep(task, text, options = {}) {
+    return {
+      ...task,
+      steps: [...stepsOf(task), { id: options.id || makeId(), text: stepText(text), done: false }],
+      updatedAt: timestamp(options.now)
+    };
+  }
+
+  function updateStep(task, stepId, patch = {}, options = {}) {
+    const steps = stepsOf(task).map(step =>
+      step.id !== stepId
+        ? step
+        : {
+            ...step,
+            text: patch.text === undefined ? step.text : stepText(patch.text),
+            done: patch.done === undefined ? step.done : patch.done === true
+          }
+    );
+    return { ...task, steps, updatedAt: timestamp(options.now) };
+  }
+
+  function removeStep(task, stepId, options = {}) {
+    return {
+      ...task,
+      steps: stepsOf(task).filter(step => step.id !== stepId),
+      updatedAt: timestamp(options.now)
+    };
+  }
+
   function createTask(input = {}, options = {}) {
     const now = timestamp(options.now);
     return {
@@ -49,6 +117,11 @@
       priority: validatePriority(input.priority),
       important: input.important === true,
       myDay: input.myDay === true,
+      listId: input.listId || null,
+      repeat: validateRepeat(input.repeat),
+      remindAt: validateReminder(input.remindAt),
+      reminded: false,
+      steps: [],
       completed: false,
       completedAt: null,
       createdAt: now,
@@ -65,9 +138,74 @@
     if (Object.prototype.hasOwnProperty.call(patch, 'priority')) updated.priority = validatePriority(patch.priority);
     if (Object.prototype.hasOwnProperty.call(patch, 'important')) updated.important = patch.important === true;
     if (Object.prototype.hasOwnProperty.call(patch, 'myDay')) updated.myDay = patch.myDay === true;
+    if (Object.prototype.hasOwnProperty.call(patch, 'listId')) updated.listId = patch.listId || null;
+    if (Object.prototype.hasOwnProperty.call(patch, 'repeat')) updated.repeat = validateRepeat(patch.repeat);
+    if (Object.prototype.hasOwnProperty.call(patch, 'reminded')) updated.reminded = patch.reminded === true;
+    if (Object.prototype.hasOwnProperty.call(patch, 'remindAt')) {
+      updated.remindAt = validateReminder(patch.remindAt);
+      updated.reminded = false;
+    }
+    if (Object.prototype.hasOwnProperty.call(patch, 'dueDate')) {
+      delete updated.repeatDay;
+      if (!updated.dueDate && !patch.repeat) updated.repeat = '';
+    }
+    if (updated.repeat && !updated.dueDate) updated.dueDate = options.today || localToday();
     updated.updatedAt = timestamp(options.now);
     return updated;
   }
+
+  // Finishing a repeating task leaves the finished one in place and adds the next.
+  function completeInList(tasks, id, completed, options = {}) {
+    const task = tasks.find(item => item.id === id);
+    if (!task) return tasks;
+    const finished = setCompleted(task, completed, options);
+    const next = tasks.map(item => (item.id === id ? finished : item));
+    if (!finished.completed || !task.repeat || !task.dueDate || next.some(item => item.id === task.repeatedAs)) return next;
+    const today = options.today || localToday();
+    const repeatDay = task.repeatDay || Number(task.dueDate.slice(8));
+    let dueDate = nextDueDate(task.dueDate, task.repeat, repeatDay);
+    while (dueDate <= today) dueDate = nextDueDate(dueDate, task.repeat, repeatDay);
+    const copy = {
+      ...createTask(
+        {
+          ...task,
+          dueDate,
+          myDay: false,
+          remindAt: task.remindAt ? `${dueDate}${task.remindAt.slice(10)}` : null
+        },
+        options
+      ),
+      repeatDay,
+      steps: stepsOf(task).map(step => ({
+        ...step,
+        id: makeId(),
+        done: false
+      }))
+    };
+    finished.repeatedAs = copy.id;
+    return [...next, copy];
+  }
+
+  function dueReminders(tasks, now) {
+    return tasks.filter(task => task.remindAt && !task.reminded && !task.completed && task.remindAt <= now);
+  }
+
+  function listName(lists, value, exceptId) {
+    const name = String(value ?? '').trim();
+    if (!name) throw new Error('A list name is required.');
+    if (name.length > 80) throw new Error('List names must be 80 characters or fewer.');
+    if (lists.some(list => list.id !== exceptId && list.name.toLocaleLowerCase() === name.toLocaleLowerCase())) {
+      throw new Error('You already have a list with that name.');
+    }
+    return name;
+  }
+  const addList = (lists, name, options = {}) => [...lists, { id: options.id || makeId(), name: listName(lists, name) }];
+  const renameList = (lists, id, name) => lists.map(list => (list.id === id ? { ...list, name: listName(lists, name, id) } : list));
+  // Tasks outlive their list, so deleting a list never deletes work.
+  const deleteList = (lists, tasks, id) => ({
+    lists: lists.filter(list => list.id !== id),
+    tasks: tasks.map(task => (task.listId === id ? { ...task, listId: null } : task))
+  });
 
   function setCompleted(task, completed, options = {}) {
     const isCompleted = completed === true;
@@ -87,13 +225,16 @@
 
   function filterTasks(tasks, options = {}) {
     const view = options.view || 'tasks';
-    const query = String(options.query || '').trim().toLocaleLowerCase();
+    const query = String(options.query || '')
+      .trim()
+      .toLocaleLowerCase();
     const today = options.today || new Date().toISOString().slice(0, 10);
     const filtered = (Array.isArray(tasks) ? tasks : []).filter(task => {
       if (view === 'completed' ? !task.completed : task.completed) return false;
       if (view === 'my-day' && !task.myDay) return false;
       if (view === 'important' && !task.important) return false;
       if (view === 'planned' && !task.dueDate) return false;
+      if (view.startsWith('list:') && task.listId !== view.slice(5)) return false;
       if (query && !`${task.title} ${task.notes}`.toLocaleLowerCase().includes(query)) return false;
       return true;
     });
@@ -105,7 +246,22 @@
     });
   }
 
-  const service = { createTask, updateTask, setCompleted, deleteTask, filterTasks };
+  const service = {
+    createTask,
+    updateTask,
+    setCompleted,
+    completeInList,
+    deleteTask,
+    filterTasks,
+    nextDueDate,
+    dueReminders,
+    addStep,
+    updateStep,
+    removeStep,
+    addList,
+    renameList,
+    deleteList
+  };
   root.BrightdeskTodoService = service;
   if (typeof module !== 'undefined' && module.exports) module.exports = service;
 })(typeof globalThis !== 'undefined' ? globalThis : window);
