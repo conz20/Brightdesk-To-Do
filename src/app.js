@@ -48,10 +48,21 @@ if (!commonJsonStorage) throw new Error('Brightdesk common storage helper was no
 
 function clone(value) { return commonJsonStorage.cloneJsonValue(value); }
 function activeDoc() { return state.docs[state.app]; }
-function setStatus(message) { $('save-status').textContent = message; }
+function setStatus(message) {
+  if (window.BrightdeskFrame?.isStarted()) window.BrightdeskFrame.showMessage(message);
+  else $('save-status').textContent = message;
+}
 function persist() {
-  try { commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs); setStatus('Saved on this device'); }
-  catch (error) { setStatus('Could not save locally'); console.error(error); }
+  // The separate Brightdesk To Do window has the AutoSave switch. Everywhere else changes are always saved.
+  if (window.BrightdeskFrame?.isStarted()) return window.BrightdeskFrame.changed();
+  return storeDocuments();
+}
+function storeDocuments() {
+  try {
+    commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs);
+    setStatus('Saved on this device');
+    return true;
+  } catch (error) { setStatus('Could not save locally'); console.error(error); return false; }
 }
 function loadLocal() {
   try {
@@ -117,8 +128,8 @@ function ribbonGroup(toolbar, label) {
 }
 function renderRibbonTabs() {
   const tabs = $('ribbon-tabs'); tabs.innerHTML = '';
-  (ribbonTabs[state.app] || ['home']).forEach(tabKey => {
-    const tab = t(`ribbon.${tabKey}`);
+  const productTabs = window.BrightdeskFrame?.isStarted() ? window.BrightdeskProductWindow.tabs : (ribbonTabs[state.app] || ['home']).map(tabKey => [tabKey, t(`ribbon.${tabKey}`)]);
+  productTabs.forEach(([tabKey, tab]) => {
     const button = document.createElement('button'); button.className = 'ribbon-tab'; button.textContent = tab;
     button.setAttribute('role', 'tab'); button.setAttribute('aria-selected', String(state.ribbonTab === tabKey));
     button.classList.toggle('active', state.ribbonTab === tabKey);
@@ -127,6 +138,12 @@ function renderRibbonTabs() {
 }
 function renderToolbar() {
   const toolbar = $('toolbar'); toolbar.innerHTML = ''; renderRibbonTabs();
+  if (window.BrightdeskFrame?.isStarted()) {
+    toolbar.hidden = false;
+    $('ribbon-tabs').hidden = false;
+    window.BrightdeskProductWindow.renderRibbon(toolbar, state.ribbonTab);
+    return;
+  }
   const label = (key) => t(`common.${key}`);
   const group = (key) => ribbonGroup(toolbar, label(key));
   const addButton = (container, label, action, title = label) => {
@@ -409,10 +426,12 @@ function renderTodoWorkspace() {
     const empty = document.createElement('div'); empty.className = 'todo-empty';
     const heading = document.createElement('b'); heading.textContent = state.todoQuery ? 'No matching tasks' : (view === 'completed' ? 'Nothing completed yet' : 'All clear for now');
     const message = document.createElement('p'); message.textContent = state.todoQuery ? 'Try another search.' : (view === 'my-day' ? 'Add a task above to start your day.' : 'Tasks that match this view will appear here.');
-    empty.append(heading, message); list.append(empty); return;
+    empty.append(heading, message); list.append(empty);
+    if (window.BrightdeskFrame?.isStarted()) window.BrightdeskProductWindow.arrange();
+    return;
   }
   tasks.forEach(task => {
-    const card = document.createElement('article'); card.className = 'todo-task-card'; card.setAttribute('role','listitem');
+    const card = document.createElement('article'); card.className = 'todo-task-card'; card.dataset.taskId = task.id; card.setAttribute('role','listitem');
     const main = document.createElement('div'); main.className = 'todo-task-main';
     const check = document.createElement('input'); check.type = 'checkbox'; check.checked = task.completed; check.className = 'todo-complete'; check.setAttribute('aria-label', task.completed ? `Restore ${task.title}` : `Complete ${task.title}`);
     check.addEventListener('change', () => { const tasksNow = todoTasks(); const i = tasksNow.findIndex(item => item.id === task.id); if (i >= 0) { tasksNow[i] = window.BrightdeskTodoService.setCompleted(tasksNow[i], check.checked); saveTodoTasks(); renderTodoWorkspace(); } });
@@ -439,6 +458,7 @@ function renderTodoWorkspace() {
     const remove = document.createElement('button'); remove.type='button'; remove.className='todo-text-button danger'; remove.textContent='Delete'; remove.addEventListener('click',()=>{if(!window.confirm(`Delete “${task.title}”?`))return; activeDoc().tasks=window.BrightdeskTodoService.deleteTask(todoTasks(),task.id); saveTodoTasks(); renderTodoWorkspace();}); actions.append(remove);
     card.append(actions); list.append(card);
   });
+  if (window.BrightdeskFrame?.isStarted()) window.BrightdeskProductWindow.arrange();
 }
 function createTodoTask(event) {
   event.preventDefault();
@@ -997,7 +1017,9 @@ window.brightdesk.onUpdateState?.(updateState => {
     $('update-message').append(' ', button);
   }
 });
-loadLocal();$('platform').textContent=`Desktop app · ${window.brightdesk.platform}`;
+loadLocal();
+if (launchAppId === 'todo') window.BrightdeskProductWindow.start();
+$('platform').textContent=`Desktop app · ${window.brightdesk.platform}`;
 (async()=>{
   try {
     const version = await window.brightdesk.getVersion();
