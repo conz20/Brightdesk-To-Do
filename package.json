@@ -97,7 +97,8 @@
       "target": [
         "nsis"
       ],
-      "artifactName": "Brightdesk-To-Do-Setup-${version}-${arch}.${ext}"
+      "artifactName": "Brightdesk-To-Do-Setup-${version}-${arch}.${ext}",
+      "icon": "assets/branding/icons/to-do.svg"
     },
     "nsis": {
       "oneClick": false,
@@ -113,7 +114,8 @@
         "zip"
       ],
       "category": "public.app-category.productivity",
-      "artifactName": "Brightdesk-To-Do-${version}-${arch}.${ext}"
+      "artifactName": "Brightdesk-To-Do-${version}-${arch}.${ext}",
+      "icon": "assets/branding/icons/to-do.svg"
     },
     "dmg": {
       "sign": false
@@ -124,7 +126,8 @@
         "deb"
       ],
       "category": "Office",
-      "artifactName": "brightdesk-to-do-${version}-${arch}.${ext}"
+      "artifactName": "brightdesk-to-do-${version}-${arch}.${ext}",
+      "icon": "assets/branding/icons/to-do.svg"
     },
     "appImage": {
       "artifactName": "Brightdesk-${version}-${arch}.${ext}"
