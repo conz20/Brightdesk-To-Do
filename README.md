@@ -72,6 +72,11 @@ The selection is stored as an app-level display preference in the existing local
 - Dictate in English into any text box. Speech becomes text on this computer, with no internet, and no sound is kept.
 - Email your work as text, or save a PDF to attach. To Do opens your own email program; you choose who it goes to and press Send.
 - Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux.
+- Split a task into steps and tick them off one by one. The task shows how many are done.
+- Repeat a task every day, on weekdays, every week, every month or every year. Finishing it adds the next one, with its steps ready to do again.
+- Choose a date and time to be reminded. A reminder opens inside To Do, with Open, In 10 minutes and Dismiss. Reminders show only while To Do is open.
+- Make your own lists at the side, such as Shopping or Work. Right-click a list to rename or delete it. Deleting a list keeps its tasks.
+- Use the keyboard: Ctrl+N adds a task, Ctrl+L makes a list, Ctrl+T adds the chosen task to My Day, Ctrl+D finishes it, Ctrl+F searches and Ctrl+1 makes the side narrow. On a Mac, use Command.
 
 `src/frame/` holds the window shared by the Brightdesk products, and `src/todo-window.js` holds the parts that belong to To Do. Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, which `scripts/prepare-speech-model.js` fetches and checks when To Do is packaged; To Do itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
 

@@ -434,7 +434,7 @@ function renderTodoWorkspace() {
     const card = document.createElement('article'); card.className = 'todo-task-card'; card.dataset.taskId = task.id; card.setAttribute('role','listitem');
     const main = document.createElement('div'); main.className = 'todo-task-main';
     const check = document.createElement('input'); check.type = 'checkbox'; check.checked = task.completed; check.className = 'todo-complete'; check.setAttribute('aria-label', task.completed ? `Restore ${task.title}` : `Complete ${task.title}`);
-    check.addEventListener('change', () => { const tasksNow = todoTasks(); const i = tasksNow.findIndex(item => item.id === task.id); if (i >= 0) { tasksNow[i] = window.BrightdeskTodoService.setCompleted(tasksNow[i], check.checked); saveTodoTasks(); renderTodoWorkspace(); } });
+    check.addEventListener('change', () => { const tasksNow = todoTasks(); activeDoc().tasks = window.BrightdeskTodoService.completeInList(tasksNow, task.id, check.checked); saveTodoTasks(); renderTodoWorkspace(); });
     const textWrap = document.createElement('div'); textWrap.className = 'todo-task-text';
     const title = document.createElement('b'); title.className = task.completed ? 'completed' : ''; title.textContent = task.title;
     textWrap.append(title);
@@ -464,7 +464,9 @@ function createTodoTask(event) {
   event.preventDefault();
   try {
     const input = $('todo-new-title');
-    const task = window.BrightdeskTodoService.createTask({ title: input.value, myDay: state.todoView === 'my-day' });
+    // A new task belongs to the view it was written in.
+    const view = state.todoView;
+    const task = window.BrightdeskTodoService.createTask({ title: input.value, myDay: view === 'my-day', important: view === 'important', dueDate: view === 'planned' ? new Date().toLocaleDateString('en-CA') : null, listId: view.startsWith('list:') ? view.slice(5) : null });
     todoTasks().push(task); saveTodoTasks(); input.value = ''; renderTodoWorkspace(); input.focus();
   } catch (error) { $('todo-status').textContent = error.message; }
 }
