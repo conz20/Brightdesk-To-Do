@@ -63,6 +63,18 @@ The task workspace can use one of the approved Brightdesk font families, or Apto
 
 The selection is stored as an app-level display preference in the existing local To Do document state. Task titles, notes, due dates, priorities and completion data are unchanged. No remote font request is made.
 
+## The To Do window
+
+- Work in the To Do window: views with counts at the side, tasks on a drawn garden, Add a task at the bottom, and a side pane for the due date, priority and note.
+- Changes in the side pane are kept as you make them. Tasks can be saved as a CSV file.
+- Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
+- Undo and Redo take back any change, one step at a time.
+- Dictate in English into any text box. Speech becomes text on this computer, with no internet, and no sound is kept.
+- Email your work as text, or save a PDF to attach. To Do opens your own email program; you choose who it goes to and press Send.
+- Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux.
+
+`src/frame/` holds the window shared by the Brightdesk products, and `src/todo-window.js` holds the parts that belong to To Do. Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, which `scripts/prepare-speech-model.js` fetches and checks when To Do is packaged; To Do itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
+
 ## Current first-use workflows
 
 - Create tasks with a title and optional notes.
