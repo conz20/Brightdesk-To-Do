@@ -45,6 +45,27 @@ html.bd-todo .todo-hint { margin: -6px 0 0; color: var(--bd-quiet); font-size: 1
 html.bd-todo .todo-reminder { position: fixed; inset: auto 18px 18px auto; box-sizing: border-box; width: 320px; margin: 0; padding: 14px 16px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-left: 4px solid var(--bd-accent2); border-radius: 7px; box-shadow: 0 8px 28px rgba(0, 0, 0, .3); font-size: 13px; }
 html.bd-todo .todo-reminder b { display: block; margin: 2px 0 12px; font-size: 15px; overflow-wrap: anywhere; }
 html.bd-todo .todo-reminder button { height: 30px; min-height: 0; margin-right: 7px; padding: 0 12px; color: var(--bd-ink2); background: var(--bd-bar); border: 1px solid var(--bd-rule); border-radius: 4px; font: inherit; cursor: pointer; }
+html.bd-todo .todo-group-head { display: flex; align-items: center; }
+html.bd-todo .todo-group-head .bd-side-item { flex: 1; min-width: 0; font-weight: 600; }
+html.bd-todo .todo-group-head svg { transition: rotate .12s; }
+html.bd-todo .todo-group-head [aria-expanded="false"] svg { rotate: -90deg; }
+html.bd-todo .todo-group .todo-list-item { padding-left: 30px; }
+html.bd-todo .todo-group.is-target, html.bd-todo .todo-lists.is-target { outline: 2px dashed var(--bd-accent2); outline-offset: -2px; border-radius: 5px; }
+html.bd-todo .todo-group p { margin: 2px 0 6px 40px; color: var(--bd-quiet); font-size: 12px; }
+html.bd-todo .todo-understood { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 2px 0; font-size: 12.5px; }
+html.bd-todo .todo-understood span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-accent2); border-radius: 999px; }
+html.bd-todo .todo-understood svg { color: var(--bd-accent2); }
+html.bd-todo .todo-understood button { min-height: 0; height: 26px; padding: 0 9px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 999px; font: inherit; cursor: pointer; }
+html.bd-todo .todo-suggest { display: grid; gap: 6px; align-content: start; }
+html.bd-todo .todo-suggest h3 { margin: 12px 0 2px; font-size: 13px; font-weight: 600; }
+html.bd-todo .todo-suggest p { margin: 0; color: var(--bd-quiet); font-size: 13px; }
+html.bd-todo .todo-suggest div { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 5px; }
+html.bd-todo .todo-suggest div > span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+html.bd-todo .todo-suggest small { display: block; margin-top: 2px; color: var(--bd-quiet); font-size: 12px; }
+html.bd-todo .todo-suggest button { display: grid; flex: none; place-items: center; width: 30px; height: 30px; min-height: 0; padding: 0; color: var(--bd-accent2); background: none; border: 0; border-radius: 4px; cursor: pointer; }
+html.bd-todo .todo-suggest button:hover { background: var(--bd-hover); }
+html.bd-todo .todo-narrow :is(.todo-group p, .todo-group-head svg) { display: none; }
+html.bd-todo .todo-narrow .todo-group .todo-list-item { padding-left: 12px; }
 html.bd-todo .todo-narrow .bd-side { width: 56px; min-width: 56px; flex-basis: 56px; }
 html.bd-todo .todo-narrow { grid-template-columns: 56px minmax(0, 1fr); }
 html.bd-todo .todo-narrow.has-pane { grid-template-columns: 56px minmax(0, 1fr) auto; }
@@ -54,8 +75,12 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
   let details = null;
   let chosen = null;
   let lists = null;
+  let suggest = null;
+  let chipRow = null;
+  const DRAGGED = 'application/x-brightdesk-list';
 
   const myLists = () => (Array.isArray(activeDoc().lists) ? activeDoc().lists : []);
+  const myGroups = () => (Array.isArray(activeDoc().listGroups) ? activeDoc().listGroups : []);
   const openList = () => myLists().find(list => `list:${list.id}` === state.todoView) || null;
   const clock = value => new Date(value).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
@@ -94,8 +119,9 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     renderTodoWorkspace();
   }
 
-  function keepLists(next) {
+  function keepLists(next, groups = myGroups()) {
     activeDoc().lists = next;
+    activeDoc().listGroups = groups;
     saveTodoTasks();
     renderTodoWorkspace();
   }
@@ -118,8 +144,44 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
       $('todo-new-title').focus();
     });
 
+  const newGroup = (listId = null) =>
+    askListName('Name of the new group', '', 'Create', name => {
+      const groups = service().addGroup(myGroups(), name);
+      keepLists(listId ? service().moveList(myLists(), listId, groups.at(-1).id) : myLists(), groups);
+    });
+  const moveTo = (listId, groupId) => keepLists(service().moveList(myLists(), listId, groupId));
+  function openGroupMenu(button, group) {
+    frame.menu(button, group.name, [
+      {
+        caption: 'New list in this group…',
+        pick: () =>
+          void askListName('Name of the new list', '', 'Create', name => {
+            const next = service().addList(myLists(), name);
+            state.todoView = `list:${next.at(-1).id}`;
+            keepLists(service().moveList(next, next.at(-1).id, group.id), service().changeGroup(myGroups(), group.id, { closed: false }));
+          })
+      },
+      {
+        caption: 'Rename group…',
+        pick: () => void askListName('Group name', group.name, 'Rename', name => keepLists(myLists(), service().changeGroup(myGroups(), group.id, { name })))
+      },
+      {
+        caption: 'Ungroup the lists',
+        pick: () => {
+          const after = service().deleteGroup(myLists(), myGroups(), group.id);
+          keepLists(after.lists, after.groups);
+        }
+      }
+    ]);
+  }
+
   function openListMenu(button, list) {
     frame.menu(button, list.name, [
+      ...myGroups()
+        .filter(group => group.id !== list.groupId)
+        .map(group => ({ caption: `Move to ${group.name}`, pick: () => moveTo(list.id, group.id) })),
+      ...(list.groupId ? [{ caption: 'Take out of its group', pick: () => moveTo(list.id, null) }] : []),
+      { caption: 'Move to a new group…', pick: () => void newGroup(list.id) },
       {
         caption: 'Rename list…',
         pick: () => void askListName('List name', list.name, 'Rename', name => keepLists(service().renameList(myLists(), list.id, name)))
@@ -143,24 +205,147 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
       make('span', { className: 'todo-view-name', text: 'New list' })
     ]);
     add.addEventListener('click', () => void newList());
+    const group = make('button', { type: 'button', className: 'bd-side-item todo-new-list', title: 'New group' }, [
+      frame.icon('folderPlus', 17),
+      make('span', { className: 'todo-view-name', text: 'New group' })
+    ]);
+    group.addEventListener('click', () => void newGroup());
     lists.replaceChildren(
-      ...myLists().map(list => {
-        const view = `list:${list.id}`;
-        const button = make('button', { type: 'button', className: 'bd-side-item todo-list-item', title: list.name }, [
-          frame.icon('list', 17),
-          make('span', { className: 'todo-view-name', text: list.name }),
-          make('span', { className: 'todo-view-count', text: String(shown(view).length || '') })
-        ]);
-        button.classList.toggle('active', state.todoView === view);
-        button.addEventListener('click', () => showView(view));
-        button.addEventListener('contextmenu', event => {
-          event.preventDefault();
-          openListMenu(button, list);
-        });
-        return button;
-      }),
-      add
+      ...service()
+        .sideOf(myLists(), myGroups())
+        .map(part => (part.list ? drawList(part.list) : drawGroup(part.group, part.lists))),
+      add,
+      group
     );
+  }
+  function drawList(list) {
+    const view = `list:${list.id}`;
+    const button = make('button', { type: 'button', className: 'bd-side-item todo-list-item', title: list.name, draggable: true }, [
+      frame.icon('list', 17),
+      make('span', { className: 'todo-view-name', text: list.name }),
+      make('span', { className: 'todo-view-count', text: String(shown(view).length || '') })
+    ]);
+    button.classList.toggle('active', state.todoView === view);
+    button.addEventListener('click', () => showView(view));
+    button.addEventListener('contextmenu', event => {
+      event.preventDefault();
+      openListMenu(button, list);
+    });
+    button.addEventListener('dragstart', event => {
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData(DRAGGED, list.id);
+    });
+    return button;
+  }
+  // A list can be dragged onto a group, or out of it again.
+  function takeDrops(place, groupId) {
+    place.addEventListener('dragover', event => {
+      if (!event.dataTransfer.types.includes(DRAGGED)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      place.classList.add('is-target');
+    });
+    place.addEventListener('dragleave', () => place.classList.remove('is-target'));
+    place.addEventListener('drop', event => {
+      const id = event.dataTransfer.getData(DRAGGED);
+      place.classList.remove('is-target');
+      if (!id) return;
+      event.preventDefault();
+      event.stopPropagation();
+      moveTo(id, groupId);
+    });
+  }
+  function drawGroup(group, own) {
+    const head = make('button', { type: 'button', className: 'bd-side-item', title: group.name }, [
+      frame.icon('down', 15),
+      make('span', { className: 'todo-view-name', text: group.name }),
+      make('span', { className: 'todo-view-count', text: group.closed ? String(own.length || '') : '' })
+    ]);
+    head.setAttribute('aria-expanded', String(!group.closed));
+    head.addEventListener('click', () => keepLists(myLists(), service().changeGroup(myGroups(), group.id, { closed: !group.closed })));
+    head.addEventListener('contextmenu', event => {
+      event.preventDefault();
+      openGroupMenu(head, group);
+    });
+    const place = make('div', { className: 'todo-group' }, [make('div', { className: 'todo-group-head' }, [head]), ...(group.closed ? [] : own.map(drawList))]);
+    if (!group.closed && !own.length) place.append(make('p', { text: 'Drag a list here.' }));
+    place.setAttribute('role', 'group');
+    place.setAttribute('aria-label', group.name);
+    takeDrops(place, group.id);
+    return place;
+  }
+
+  /* ---------- My Day ---------- */
+  // What was left in My Day yesterday goes out of it when a new day starts.
+  function beginDay() {
+    const next = service().startDay(todoTasks(), today());
+    if (next === todoTasks()) return false;
+    activeDoc().tasks = next;
+    saveTodoTasks();
+    return true;
+  }
+  function fillSuggestions() {
+    const parts = service().suggestions(todoTasks(), today());
+    suggest.replaceChildren(
+      make('p', {
+        text: parts.length ? 'Choose what you want to do today.' : 'Nothing to suggest right now. New tasks and tasks with a date will show up here.'
+      }),
+      ...parts.flatMap(({ name, tasks }) => [
+        make('h3', { text: name }),
+        ...tasks.map(task => {
+          const add = make('button', { type: 'button', title: 'Add to My Day' }, [frame.icon('plus', 17)]);
+          add.setAttribute('aria-label', `Add to My Day: ${task.title}`);
+          add.addEventListener('click', () => {
+            replaceTodoTask(task.id, { myDay: true });
+            (suggest.querySelector('button') || $('todo-new-title')).focus();
+          });
+          const list = myLists().find(item => item.id === task.listId)?.name || 'Tasks';
+          const when = task.dueDate ? `, due ${dayInWords(task.dueDate)}` : '';
+          return make('div', {}, [make('span', {}, [task.title, make('small', { text: `${list}${when}` })]), add]);
+        })
+      ])
+    );
+  }
+  const dayInWords = day => new Date(`${day}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  function toggleSuggestions() {
+    if (pane.isOpen('suggest')) return pane.hide();
+    if (state.todoView !== 'my-day') showView('my-day');
+    fillSuggestions();
+    return pane.show('suggest', 'Suggestions for today');
+  }
+
+  /* ---------- dates in the words of a task ---------- */
+  let asWords = false;
+  const isMonthFirst = () => new Intl.DateTimeFormat().formatToParts(new Date(2026, 0, 2)).find(part => ['day', 'month'].includes(part.type)).type === 'month';
+  const readWords = words => {
+    const now = new Date();
+    const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    return window.BrightdeskTodoDates.understand(words, { today: today(), time, isMonthFirst: isMonthFirst() });
+  };
+  // What a new task gets from its words.
+  function understood(words) {
+    if (asWords) return {};
+    const { title, dueDate, remindAt, repeat, words: found } = readWords(words);
+    if (!found.length) return {};
+    return { title, ...(dueDate ? { dueDate } : {}), ...(remindAt ? { remindAt } : {}), ...(repeat ? { repeat } : {}) };
+  }
+  function showUnderstood() {
+    const { value } = $('todo-new-title');
+    if (!value.trim()) asWords = false;
+    const { dueDate, remindAt, repeat } = understood(value);
+    const chips = [
+      dueDate && ['calendar', `Due ${dayInWords(dueDate)}`],
+      remindAt && ['bell', `Remind me ${clock(remindAt)}`],
+      repeat && ['redo', REPEATS.find(([id]) => id === repeat)[1]]
+    ].filter(Boolean);
+    const keep = make('button', { type: 'button', text: 'Keep as words' });
+    keep.addEventListener('click', () => {
+      asWords = true;
+      showUnderstood();
+      $('todo-new-title').focus();
+    });
+    chipRow.replaceChildren(...chips.map(([icon, text]) => make('span', {}, [frame.icon(icon, 14), text])), ...(chips.length ? [keep] : []));
+    chipRow.hidden = !chips.length;
   }
 
   function fillSteps(task) {
@@ -460,11 +645,16 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
   function arrange() {
     // Undo can take away the list that is open.
     if (state.todoView.startsWith('list:') && !openList()) return void showView('tasks');
+    if (pane.isOpen('suggest')) {
+      if (state.todoView === 'my-day') fillSuggestions();
+      else pane.hide();
+    }
+    showUnderstood();
     showLists();
     sendReminders();
     if (openList()) {
       $('todo-view-title').textContent = openList().name;
-      $('todo-view-description').textContent = 'Right-click a list to rename or delete it.';
+      $('todo-view-description').textContent = 'Right-click a list to rename, move or delete it.';
     }
     document.querySelectorAll('[data-todo-view]').forEach(button => {
       const view = button.dataset.todoView;
@@ -521,9 +711,17 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     pane = frame.addPane(panel);
     details = makeDetails();
     pane.add('task', details.box);
+    suggest = make('div', { className: 'todo-suggest' });
+    pane.add('suggest', suggest);
+    takeDrops(lists, null);
+    if (beginDay()) renderTodoWorkspace();
+    setInterval(() => beginDay() && renderTodoWorkspace(), 60000);
     const add = $('todo-create-form');
     add.prepend(frame.icon('plus', 18));
-    panel.querySelector('.todo-content').append(add);
+    chipRow = make('div', { className: 'todo-understood', hidden: true });
+    chipRow.setAttribute('role', 'status');
+    $('todo-new-title').addEventListener('input', showUnderstood);
+    panel.querySelector('.todo-content').append(chipRow, add);
     frame.start({
       id: 'todo',
       layout: 'bar',
@@ -580,10 +778,12 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
   window.BrightdeskProductWindow = Object.freeze({
     start,
     arrange,
+    understood,
     tabs: [['home', 'Home']],
     renderRibbon(toolbar) {
       bar(toolbar, 'plus', 'Add a task', () => $('todo-new-title').focus()).classList.add('is-main');
       bar(toolbar, 'list', 'New list', () => void newList());
+      bar(toolbar, 'light', 'Suggestions', toggleSuggestions);
       const font = $('todo-font-family');
       if (font) {
         frame.choice(toolbar, {

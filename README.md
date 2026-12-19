@@ -95,7 +95,10 @@ The selection is stored as an app-level display preference in the existing local
 - Repeat a task every day, on weekdays, every week, every month or every year. Finishing it adds the next one, with its steps ready to do again.
 - The program starts properly when it is installed on Windows. A setting that installed copies do not have could stop it from opening.
 - Choose a date and time to be reminded. A reminder opens inside To Do, with Open, In 10 minutes and Dismiss.
-- Make your own lists at the side, such as Shopping or Work. Right-click a list to rename or delete it. Deleting a list keeps its tasks.
+- **Groups of lists**: put lists together in a group, drag a list in or out, and fold a group away. Taking a group apart keeps its lists.
+- **My Day** starts empty every day. Suggestions shows what is due, what was left from your last day, what is coming up, what is important and what you added lately, and adds a task with one click.
+- **Dates as you type**: write "Pay rent tomorrow at 5pm every month" and the task gets its due date, reminder and repeat. To Do shows what it understood before you add the task, and Keep as words leaves the name as you wrote it. It understands English.
+- Make your own lists at the side, such as Shopping or Work. Right-click a list to rename, move or delete it. Deleting a list keeps its tasks.
 - Use the keyboard: Ctrl+N adds a task, Ctrl+L makes a list, Ctrl+T adds the chosen task to My Day, Ctrl+D finishes it, Ctrl+F searches and Ctrl+1 makes the side narrow. On a Mac, use Command.
 
 The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in `src/frame/pdfjs/` with its licence. Printing has been checked up to the point where the job is handed to the computer. It has not been tried with a real printer on Windows, macOS or Linux. On a Mac, separate page ranges are sent as separate jobs, because macOS takes one range per job.

@@ -122,6 +122,7 @@
       priority: validatePriority(input.priority),
       important: input.important === true,
       myDay: input.myDay === true,
+      ...(input.myDay === true ? { myDayOn: options.today || localToday() } : {}),
       listId: input.listId || null,
       repeat: validateRepeat(input.repeat),
       remindAt: validateReminder(input.remindAt),
@@ -142,7 +143,12 @@
     if (Object.prototype.hasOwnProperty.call(patch, 'dueDate')) updated.dueDate = validateDueDate(patch.dueDate);
     if (Object.prototype.hasOwnProperty.call(patch, 'priority')) updated.priority = validatePriority(patch.priority);
     if (Object.prototype.hasOwnProperty.call(patch, 'important')) updated.important = patch.important === true;
-    if (Object.prototype.hasOwnProperty.call(patch, 'myDay')) updated.myDay = patch.myDay === true;
+    if (Object.prototype.hasOwnProperty.call(patch, 'myDay')) {
+      updated.myDay = patch.myDay === true;
+      if (updated.myDay) updated.myDayOn = options.today || localToday();
+      else delete updated.myDayOn;
+      delete updated.lastDay;
+    }
     if (Object.prototype.hasOwnProperty.call(patch, 'listId')) updated.listId = patch.listId || null;
     if (Object.prototype.hasOwnProperty.call(patch, 'repeat')) updated.repeat = validateRepeat(patch.repeat);
     if (Object.prototype.hasOwnProperty.call(patch, 'reminded')) updated.reminded = patch.reminded === true;
@@ -194,6 +200,73 @@
 
   function dueReminders(tasks, now) {
     return tasks.filter(task => task.remindAt && !task.reminded && !task.completed && task.remindAt <= now);
+  }
+
+  // My Day starts empty every day. What was left open is remembered, so it can be suggested.
+  function startDay(tasks, today) {
+    if (!tasks.some(task => task.myDay && task.myDayOn !== today)) return tasks;
+    return tasks.map(task => {
+      if (!task.myDay) return task.lastDay ? without(task, 'lastDay') : task;
+      if (!task.myDayOn) return { ...task, myDayOn: today };
+      if (task.myDayOn === today) return task;
+      return { ...without(task, 'myDayOn'), myDay: false, ...(task.completed ? {} : { lastDay: task.myDayOn }) };
+    });
+  }
+  const without = (task, name) => Object.fromEntries(Object.entries(task).filter(([key]) => key !== name));
+  const daysFrom = (day, count) => {
+    const date = new Date(`${day}T00:00:00.000Z`);
+    date.setUTCDate(date.getUTCDate() + count);
+    return dayText(date);
+  };
+  // Open tasks that could be done today. Each is in one part only.
+  function suggestions(tasks, today) {
+    const parts = [
+      ['Due or overdue', task => task.dueDate && task.dueDate <= today],
+      ['From your last day', task => Boolean(task.lastDay)],
+      ['Coming up', task => task.dueDate && task.dueDate <= daysFrom(today, 5)],
+      ['Important', task => task.important],
+      ['Added lately', task => !task.dueDate && String(task.createdAt).slice(0, 10) >= daysFrom(today, -7)]
+    ].map(([name, fits]) => ({ name, fits, tasks: [] }));
+    for (const task of filterTasks(tasks, { today })) {
+      if (task.myDay) continue;
+      parts.find(part => part.fits(task))?.tasks.push(task);
+    }
+    return parts.filter(part => part.tasks.length).map(({ name, tasks: found }) => ({ name, tasks: found.slice(0, 12) }));
+  }
+
+  /* ---------- groups of lists ---------- */
+  function groupName(groups, value, exceptId) {
+    const name = String(value ?? '').trim();
+    if (!name) throw new Error('A group name is required.');
+    if (name.length > 80) throw new Error('Group names must be 80 characters or fewer.');
+    if (groups.some(group => group.id !== exceptId && group.name.toLocaleLowerCase() === name.toLocaleLowerCase()))
+      throw new Error('You already have a group with that name.');
+    return name;
+  }
+  const addGroup = (groups, name, options = {}) => [...groups, { id: options.id || makeId(), name: groupName(groups, name), closed: false }];
+  const changeGroup = (groups, id, patch) =>
+    groups.map(group =>
+      group.id === id
+        ? {
+            ...group,
+            ...(patch.name === undefined ? {} : { name: groupName(groups, patch.name, id) }),
+            ...(patch.closed === undefined ? {} : { closed: patch.closed === true })
+          }
+        : group
+    );
+  const moveList = (lists, id, groupId) => lists.map(list => (list.id === id ? { ...without(list, 'groupId'), ...(groupId ? { groupId } : {}) } : list));
+  // Lists outlive their group.
+  const deleteGroup = (lists, groups, id) => ({
+    groups: groups.filter(group => group.id !== id),
+    lists: lists.map(list => (list.groupId === id ? without(list, 'groupId') : list))
+  });
+  // What the side shows: lists on their own first, then each group with its lists.
+  function sideOf(lists, groups) {
+    const known = new Set(groups.map(group => group.id));
+    return [
+      ...lists.filter(list => !known.has(list.groupId)).map(list => ({ list })),
+      ...groups.map(group => ({ group, lists: lists.filter(list => list.groupId === group.id) }))
+    ];
   }
 
   function listName(lists, value, exceptId) {
@@ -269,7 +342,14 @@
     filesIn,
     addList,
     renameList,
-    deleteList
+    deleteList,
+    addGroup,
+    changeGroup,
+    moveList,
+    deleteGroup,
+    sideOf,
+    startDay,
+    suggestions
   };
   root.BrightdeskTodoService = service;
   if (typeof module !== 'undefined' && module.exports) module.exports = service;
