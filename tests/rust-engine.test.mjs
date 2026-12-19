@@ -95,7 +95,7 @@ test("To Do exports bounded Rust search and routes large offline queries through
   assert.ok(todoPreloadSource.includes("native:search-text-matches"));
   assert.ok(todoAppSource.includes("window.brightdesk.searchTextMatchesPacked(searchQuery,packedCandidates)"));
   assert.ok(todoAppSource.includes("tasksRef.length<100"));
-  assert.ok(todoAppSource.includes("totalBytes<64*1024"));
+  assert.ok(todoAppSource.includes("totalBytes<5*1024*1024"));
   assert.ok(todoAppSource.includes("todoNativeSearchCache"));
 });
 
