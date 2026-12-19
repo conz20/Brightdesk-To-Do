@@ -436,6 +436,7 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
       files: false,
       searchBox: 'todo-search',
       statusFrom: 'todo-status',
+      create: [{ caption: 'New list', drawing: 'outline', pick: newList }],
       exportCaption: 'Save tasks as CSV…',
       exportFile: () =>
         frame.saveCsv('My tasks', [
