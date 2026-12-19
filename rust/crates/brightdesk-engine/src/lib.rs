@@ -5,6 +5,7 @@ const MAX_SOURCE_BYTES: usize = 8 * 1024 * 1024;
 const MAX_EMBEDDING_DIMENSIONS: usize = 16_384;
 const MAX_VECTOR_CANDIDATES: usize = 10_000;
 const MAX_SEARCH_FIELDS: usize = 10_000;
+
 fn invalid(message: &str) -> Error {
     Error::from_reason(message.to_owned())
 }
@@ -263,14 +264,14 @@ mod tests {
     fn packed_search_returns_original_field_indexes_with_bounded_input() {
         let matches = search_text_matches_packed(
             "REPORT".to_owned(),
-            "Prepare report\\0review notes\\0report due".to_owned(),
+            "Prepare report\0review notes\0report due".to_owned(),
         )
         .unwrap();
         assert_eq!(matches, vec![0, 2]);
         assert!(search_text_matches_packed("é".to_owned(), "report".to_owned()).is_err());
         assert!(search_text_matches_packed("report".to_owned(), "é".to_owned()).is_err());
         assert!(search_text_matches_packed("x".repeat(257), String::new()).is_err());
-        assert!(search_text_matches_packed("x".to_owned(), "\\0".repeat(MAX_SEARCH_FIELDS)).is_err());
+        assert!(search_text_matches_packed("x".to_owned(), "\0".repeat(MAX_SEARCH_FIELDS)).is_err());
     }
 
     #[test]
