@@ -80,7 +80,7 @@ The selection is stored as an app-level display preference in the existing local
 - Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux.
 - Split a task into steps and tick them off one by one. The task shows how many are done.
 - Repeat a task every day, on weekdays, every week, every month or every year. Finishing it adds the next one, with its steps ready to do again.
-- Choose a date and time to be reminded. A reminder opens inside To Do, with Open, In 10 minutes and Dismiss. Reminders show only while To Do is open.
+- Choose a date and time to be reminded. A reminder opens inside To Do, with Open, In 10 minutes and Dismiss.
 - Make your own lists at the side, such as Shopping or Work. Right-click a list to rename or delete it. Deleting a list keeps its tasks.
 - Use the keyboard: Ctrl+N adds a task, Ctrl+L makes a list, Ctrl+T adds the chosen task to My Day, Ctrl+D finishes it, Ctrl+F searches and Ctrl+1 makes the side narrow. On a Mac, use Command.
 
@@ -98,7 +98,7 @@ The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in
 - Search task titles and notes; keep task data saved on this device.
 - Choose an approved bundled font family or a locally installed Aptos family for the task workspace; the preference is saved on this device and does not change task records.
 
-**Not included in this first version:** Operating-system notifications, recurring reminders, shared task lists, accounts and cloud sync.
+**Not included in this first version:** Repeating one reminder several times, shared task lists, accounts and cloud sync.
 
 ## Implementation status
 

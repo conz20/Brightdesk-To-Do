@@ -37,7 +37,7 @@ html.bd-todo .todo-step > svg { flex: none; color: var(--bd-accent2); stroke: va
 html.bd-todo .todo-details .todo-while-closed { display: flex; align-items: center; gap: 8px; margin: -4px 0 0; font-size: 13px; }
 html.bd-todo .todo-details .todo-while-closed input { flex: none; width: 16px; height: 16px; min-height: 0; margin: 0; accent-color: var(--bd-accent2); }
 html.bd-todo .todo-step .todo-file { flex: 1; width: auto; min-width: 0; justify-content: start; overflow: hidden; color: var(--bd-ink2); font: inherit; font-size: 13px; text-align: left; text-overflow: ellipsis; white-space: nowrap; display: block; }
-html.bd-todo .todo-details .todo-add-file { position: relative; margin: 0; font-size: 13px; cursor: pointer; }
+html.bd-todo.bd-window .bd-pane .todo-details .todo-add-file { position: relative; display: flex; margin: 0; font-size: 13px; cursor: pointer; }
 html.bd-todo .todo-details .todo-add-file:hover { background: var(--bd-hover); }
 html.bd-todo .todo-details .todo-add-file input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 html.bd-todo .todo-add-file:has(input:focus-visible) { outline: 2px solid var(--bd-accent2); }
