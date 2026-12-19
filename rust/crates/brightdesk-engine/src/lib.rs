@@ -4,10 +4,6 @@ use napi_derive::napi;
 const MAX_SOURCE_BYTES: usize = 8 * 1024 * 1024;
 const MAX_EMBEDDING_DIMENSIONS: usize = 16_384;
 const MAX_VECTOR_CANDIDATES: usize = 10_000;
-const MAX_TOTAL_VECTOR_VALUES: usize = 1_000_000;
-const MAX_SEARCH_FIELDS: usize = 10_000;
-
-fn invalid(message: &str) -> Error {
     Error::from_reason(message.to_owned())
 }
 
@@ -142,10 +138,7 @@ pub fn search_text_matches(query: String, candidates: Vec<String>) -> Result<Vec
         return Err(invalid(
             "The local task-search query must be ASCII and no longer than 256 bytes.",
         ));
-    }
-    if candidates.len() > MAX_SEARCH_FIELDS {
-        return Err(invalid(
-            "The local task-search request contains too many fields.",
+        assert!(search_text_matches_packed("x".to_owned(), "\0".repeat(MAX_SEARCH_FIELDS)).is_err());
         ));
     }
     let mut total_bytes = 0usize;
