@@ -34,6 +34,13 @@ html.bd-todo .todo-step.is-done input[type="text"] { color: var(--bd-quiet); tex
 html.bd-todo .todo-step button { display: grid; flex: none; place-items: center; width: 26px; height: 26px; min-height: 0; padding: 0; color: var(--bd-quiet); background: none; border: 0; border-radius: 4px; cursor: pointer; }
 html.bd-todo .todo-step button:hover { background: var(--bd-hover); }
 html.bd-todo .todo-step > svg { flex: none; color: var(--bd-accent2); stroke: var(--bd-accent2); }
+html.bd-todo .todo-details .todo-while-closed { display: flex; align-items: center; gap: 8px; margin: -4px 0 0; font-size: 13px; }
+html.bd-todo .todo-details .todo-while-closed input { flex: none; width: 16px; height: 16px; min-height: 0; margin: 0; accent-color: var(--bd-accent2); }
+html.bd-todo .todo-step .todo-file { flex: 1; width: auto; min-width: 0; justify-content: start; overflow: hidden; color: var(--bd-ink2); font: inherit; font-size: 13px; text-align: left; text-overflow: ellipsis; white-space: nowrap; display: block; }
+html.bd-todo .todo-details .todo-add-file { position: relative; margin: 0; font-size: 13px; cursor: pointer; }
+html.bd-todo .todo-details .todo-add-file:hover { background: var(--bd-hover); }
+html.bd-todo .todo-details .todo-add-file input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+html.bd-todo .todo-add-file:has(input:focus-visible) { outline: 2px solid var(--bd-accent2); }
 html.bd-todo .todo-hint { margin: -6px 0 0; color: var(--bd-quiet); font-size: 12px; }
 html.bd-todo .todo-reminder { position: fixed; inset: auto 18px 18px auto; box-sizing: border-box; width: 320px; margin: 0; padding: 14px 16px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-left: 4px solid var(--bd-accent2); border-radius: 7px; box-shadow: 0 8px 28px rgba(0, 0, 0, .3); font-size: 13px; }
 html.bd-todo .todo-reminder b { display: block; margin: 2px 0 12px; font-size: 15px; overflow-wrap: anywhere; }
@@ -173,7 +180,75 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     details.newStep.placeholder = rows.length ? 'Next step' : 'Add step';
   }
 
+  /* ---------- files ---------- */
+  const MOST = 25 * 1024 * 1024;
+  async function attach(box) {
+    const id = chosen;
+    const picked = [...box.files];
+    box.value = '';
+    const large = picked.find(file => file.size > MOST);
+    if (large) return frame.showMessage(`${large.name} is larger than 25 MB`);
+    try {
+      const kept = await Promise.all(picked.map(window.BrightdeskTodoFiles.keep));
+      activeDoc().tasks = todoTasks().map(task => (task.id === id ? service().addFiles(task, kept) : task));
+      saveTodoTasks();
+      renderTodoWorkspace();
+    } catch (error) {
+      frame.showMessage(error.message);
+    }
+    return undefined;
+  }
+  function fillFiles(task) {
+    const rows = (task.files || []).map(file => {
+      const open = make('button', { type: 'button', className: 'todo-file', title: `Save ${file.name}`, text: file.name });
+      open.addEventListener('click', () => window.BrightdeskTodoFiles.save(file).catch(error => frame.showMessage(error.message)));
+      const remove = make('button', { type: 'button', title: 'Take out' }, [frame.icon('close', 13)]);
+      remove.setAttribute('aria-label', `Take out ${file.name}`);
+      remove.addEventListener('click', () => rework(now => service().removeFile(now, file.id)));
+      return make('div', { className: 'todo-step' }, [frame.icon('attach', 16), open, remove]);
+    });
+    details.files.replaceChildren(...rows, details.addFile);
+  }
+
   /* ---------- reminders ---------- */
+  // The desktop side keeps a short list of what is still to come, for when this window is closed.
+  let sent = '';
+  function sendReminders() {
+    const items = todoTasks()
+      .filter(task => task.remindAt && !task.reminded && !task.completed)
+      .map(({ id, title, remindAt }) => ({ id, title, remindAt }));
+    const text = JSON.stringify(items);
+    if (text === sent) return;
+    sent = text;
+    window.brightdesk.keepReminders(items).catch(error => console.warn('The reminders could not be kept for later.', error));
+  }
+  async function beginReminders() {
+    window.brightdesk.onOpenTask(id => showTask(id));
+    try {
+      const { on, shown: seen, task } = await window.brightdesk.startReminders();
+      details.whileClosed.checked = on;
+      const done = new Set(seen.map(({ id, remindAt }) => `${id} ${remindAt}`));
+      const isDone = item => done.has(`${item.id} ${item.remindAt}`) && !item.reminded;
+      if (todoTasks().some(isDone)) {
+        activeDoc().tasks = todoTasks().map(item => (isDone(item) ? service().updateTask(item, { reminded: true }) : item));
+        saveTodoTasks();
+        renderTodoWorkspace();
+      }
+      if (task) showTask(task);
+    } catch (error) {
+      console.warn('Reminders for a closed window are not available.', error);
+      details.whileClosed.disabled = true;
+    }
+    sendReminders();
+    setInterval(remind, 15000);
+    remind();
+  }
+  function showTask(id) {
+    const task = todoTasks().find(item => item.id === id);
+    if (!task) return;
+    showView(task.completed ? 'completed' : 'tasks');
+    openTask(id);
+  }
   function remind() {
     const now = new Date();
     const stamp = `${today()}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -289,6 +364,21 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     const steps = make('div', { className: 'todo-steps' }, [addStep]);
     const reminder = make('input', { type: 'datetime-local' });
     reminder.addEventListener('change', () => change({ remindAt: reminder.value }));
+    const whileClosed = make('input', { type: 'checkbox' });
+    whileClosed.addEventListener('change', async () => {
+      try {
+        whileClosed.checked = await window.brightdesk.turnReminders(whileClosed.checked);
+        frame.showMessage(whileClosed.checked ? 'Reminders will come while To Do is closed' : 'Reminders will come only while To Do is open');
+      } catch (error) {
+        whileClosed.checked = !whileClosed.checked;
+        frame.showMessage(`This could not be changed: ${error.message}`);
+      }
+    });
+    const fileBox = make('input', { type: 'file', multiple: true });
+    fileBox.setAttribute('aria-label', 'Add files');
+    fileBox.addEventListener('change', () => void attach(fileBox));
+    const addFile = make('label', { className: 'todo-step todo-add-file' }, [frame.icon('plus', 16), 'Add files', fileBox]);
+    const files = make('div', { className: 'todo-steps' }, [addFile]);
     const repeat = make(
       'select',
       {},
@@ -303,15 +393,17 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
       myDay,
       important,
       make('label', {}, ['Remind me', reminder]),
-      make('p', { className: 'todo-hint', text: 'Reminders show while Brightdesk To Do is open.' }),
+      make('label', { className: 'todo-while-closed' }, [whileClosed, 'Also remind me when To Do is closed']),
+      make('p', { className: 'todo-hint', text: 'To Do then starts with your computer and waits in the notification area. This is the same for every task.' }),
       make('label', {}, ['Due date', due]),
       make('label', {}, ['Repeat', repeat]),
       make('label', {}, ['List', list]),
       make('label', {}, ['Priority', priority]),
+      files,
       make('label', {}, ['Note', notes]),
       remove
     ]);
-    return { box, title, steps, addStep, newStep, myDay, important, reminder, due, repeat, list, priority, notes };
+    return { box, whileClosed, files, addFile, title, steps, addStep, newStep, myDay, important, reminder, due, repeat, list, priority, notes };
   }
 
   function fillDetails() {
@@ -322,6 +414,7 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     }
     details.title.value = task.title;
     fillSteps(task);
+    fillFiles(task);
     details.reminder.value = task.remindAt || '';
     details.repeat.value = task.repeat || '';
     details.list.replaceChildren(make('option', { value: '', text: 'Tasks' }), ...myLists().map(list => make('option', { value: list.id, text: list.name })));
@@ -350,6 +443,7 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     const task = todoTasks().find(item => item.id === card.dataset.taskId);
     const words = [];
     if (task.steps?.length) words.push(`${task.steps.filter(step => step.done).length} of ${task.steps.length}`);
+    if (task.files?.length) words.push(`${task.files.length} ${task.files.length === 1 ? 'file' : 'files'}`);
     if (task.repeat) words.push(`Repeats: ${REPEATS.find(([id]) => id === task.repeat)[1].toLowerCase()}`);
     if (task.remindAt && !task.reminded && !task.completed) words.push(`Reminder ${clock(task.remindAt)}`);
     const list = myLists().find(item => item.id === task.listId);
@@ -367,6 +461,7 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     // Undo can take away the list that is open.
     if (state.todoView.startsWith('list:') && !openList()) return void showView('tasks');
     showLists();
+    sendReminders();
     if (openList()) {
       $('todo-view-title').textContent = openList().name;
       $('todo-view-description').textContent = 'Right-click a list to rename or delete it.';
@@ -408,8 +503,8 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     lists.setAttribute('role', 'group');
     lists.setAttribute('aria-label', 'My lists');
     document.addEventListener('keydown', useShortcut);
-    setInterval(remind, 15000);
-    setTimeout(remind, 1000);
+    setTimeout(() => void beginReminders(), 600);
+    window.BrightdeskTodoFiles.tidy(service().filesIn(todoTasks())).catch(error => console.warn('Unused files could not be removed.', error));
     const panel = $('todo-wrap');
     panel.classList.add('bd-panel');
     const side = panel.querySelector('.todo-sidebar');

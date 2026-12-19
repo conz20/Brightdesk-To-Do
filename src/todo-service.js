@@ -107,6 +107,11 @@
     };
   }
 
+  const filesOf = task => (Array.isArray(task.files) ? task.files : []);
+  const addFiles = (task, files, options = {}) => ({ ...task, files: [...filesOf(task), ...files], updatedAt: timestamp(options.now) });
+  const removeFile = (task, id, options = {}) => ({ ...task, files: filesOf(task).filter(file => file.id !== id), updatedAt: timestamp(options.now) });
+  const filesIn = tasks => tasks.flatMap(task => filesOf(task).map(file => file.id));
+
   function createTask(input = {}, options = {}) {
     const now = timestamp(options.now);
     return {
@@ -176,6 +181,7 @@
         options
       ),
       repeatDay,
+      ...(filesOf(task).length ? { files: filesOf(task) } : {}),
       steps: stepsOf(task).map(step => ({
         ...step,
         id: makeId(),
@@ -258,6 +264,9 @@
     addStep,
     updateStep,
     removeStep,
+    addFiles,
+    removeFile,
+    filesIn,
     addList,
     renameList,
     deleteList
