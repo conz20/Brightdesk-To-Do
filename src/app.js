@@ -395,8 +395,11 @@ function presentSlides() {
   document.addEventListener('keydown', key);
   draw();
 }
+let todoNativeSearchCache = null;
+let todoNativeSearchToken = 0;
+function invalidateTodoNativeSearch() { todoNativeSearchToken += 1; todoNativeSearchCache = null; }
 function todoTasks() { return Array.isArray(activeDoc().tasks) ? activeDoc().tasks : (activeDoc().tasks = []); }
-function saveTodoTasks() { persist(); $('todo-status').textContent = 'Saved on this device'; }
+function saveTodoTasks() { invalidateTodoNativeSearch(); persist(); $('todo-status').textContent = 'Saved on this device'; }
 function replaceTodoTask(id, patch) {
   const tasks = todoTasks();
   const index = tasks.findIndex(task => task.id === id);
@@ -419,7 +422,9 @@ function renderTodoWorkspace() {
   document.querySelectorAll('[data-todo-view]').forEach(button => button.classList.toggle('active', button.dataset.todoView === view));
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-  const tasks = window.BrightdeskTodoService.filterTasks(todoTasks(), { view, query: state.todoQuery, today });
+  const activeTasks = todoTasks();
+  const cacheMatches = todoNativeSearchCache && todoNativeSearchCache.query === state.todoQuery && todoNativeSearchCache.tasksRef === activeTasks;
+  const tasks = window.BrightdeskTodoService.filterTasks(activeTasks, { view, query: state.todoQuery, today }, cacheMatches ? todoNativeSearchCache.taskIds : undefined);
   $('todo-task-count').textContent = `${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`;
   const list = $('todo-task-list'); list.innerHTML = '';
   if (!tasks.length) {
@@ -969,7 +974,39 @@ function setupTodoFontSelector() {
   });
 }
 setupTodoFontSelector();
-$('todo-search').addEventListener('input', event => { state.todoQuery = event.target.value; renderTodoWorkspace(); });
+async function runNativeTodoSearch(token, tasksRef, searchQuery) {
+  const fallback=()=>{if(token===todoNativeSearchToken){todoNativeSearchCache=null;renderTodoWorkspace();}};
+  try {
+    const info=await window.brightdesk.getNativeEngineInfo();
+    if(token!==todoNativeSearchToken||todoTasks()!==tasksRef||state.todoQuery.trim()!==searchQuery)return;
+    if(info?.native!==true||searchQuery.length>256||Array.from(searchQuery).some(character=>character.codePointAt(0)>127)){fallback();return;}
+    const candidateTexts=[],candidateTaskIds=[];
+    let totalBytes=0;
+    for(const task of tasksRef){
+      for(const field of window.BrightdeskTodoService.searchFields(task)){
+        if(Array.from(field).some(character=>character.codePointAt(0)>127)){fallback();return;}
+        totalBytes+=new TextEncoder().encode(field).length;
+        if(candidateTexts.length>=10_000||totalBytes>8*1024*1024){fallback();return;}
+        candidateTexts.push(field);
+        candidateTaskIds.push(task.id);
+      }
+    }
+    if(tasksRef.length<100||totalBytes<64*1024||candidateTexts.length<100){fallback();return;}
+    const matches=await window.brightdesk.searchTextMatches(searchQuery,candidateTexts);
+    if(token!==todoNativeSearchToken||todoTasks()!==tasksRef||state.todoQuery.trim()!==searchQuery)return;
+    todoNativeSearchCache={query:state.todoQuery,tasksRef,taskIds:[...new Set(matches.map(index=>candidateTaskIds[index]).filter(Boolean))]};
+    renderTodoWorkspace();
+  } catch { fallback(); }
+}
+$('todo-search').addEventListener('input', event => {
+  state.todoQuery = event.target.value;
+  invalidateTodoNativeSearch();
+  renderTodoWorkspace();
+  const tasks=todoTasks(),searchQuery=state.todoQuery.trim();
+  if(!searchQuery||tasks.length<100||searchQuery.length>256||Array.from(searchQuery).some(character=>character.codePointAt(0)>127))return;
+  const token=++todoNativeSearchToken;
+  void runNativeTodoSearch(token,tasks,searchQuery);
+});
 document.querySelectorAll('[data-todo-view]').forEach(button => button.addEventListener('click', () => { state.todoView = button.dataset.todoView; renderTodoWorkspace(); }));
 $('lists-new-list-form').addEventListener('submit', createBrightdeskList);
 $('lists-record-form').addEventListener('submit', saveListRecord);
