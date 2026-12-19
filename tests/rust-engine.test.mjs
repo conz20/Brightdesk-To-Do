@@ -84,3 +84,15 @@ test("product quality workflow builds Rust before requiring the native engine in
   assert.ok(rustWorkflowSource.includes('BRIGHTDESK_REQUIRE_NATIVE_ENGINE: "1"'));
   assert.ok(rustWorkflowSource.includes("run: npm test"));
 });
+
+import { searchTextMatches as exportedSearchTextMatches } from "../scripts/rust-engine.mjs";
+const todoPreloadSource = readFileSync(new URL("../src/preload.js", import.meta.url), "utf8");
+const todoAppSource = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
+test("To Do exports bounded Rust search and routes large offline queries through it", () => {
+  assert.deepEqual(exportedSearchTextMatches("report", ["Prepare REPORT", "review notes"]), [0]);
+  assert.ok(todoPreloadSource.includes("native:search-text-matches"));
+  assert.ok(todoAppSource.includes("window.brightdesk.searchTextMatches(searchQuery,candidateTexts)"));
+  assert.ok(todoAppSource.includes("tasksRef.length<100"));
+  assert.ok(todoAppSource.includes("totalBytes<64*1024"));
+  assert.ok(todoAppSource.includes("todoNativeSearchCache"));
+});
