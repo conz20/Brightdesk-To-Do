@@ -78,7 +78,7 @@ ipcMain.handle('reminders:start', ownReminders(() => {
 ipcMain.handle('reminders:turn', ownReminders(on => { reminders.turn(on === true); return reminders.isOn(); }));
 ipcMain.handle('reminders:keep', ownReminders(items => { reminders.keep(items); }));
 function startReminders() {
-  if (process.platform === 'win32') app.setAppUserModelId(packageConfig.build.appId);
+  if (process.platform === 'win32') app.setAppUserModelId('org.brightdesk.todo');
   reminders = createBackgroundReminders({ electron, icon: path.join(__dirname, 'assets', 'reminder-icon.png'), hasWindow: windowIsOpen, openWindow: openFromReminder });
   reminders.start();
 }
