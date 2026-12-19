@@ -63,6 +63,7 @@ pub fn engine_info() -> EngineInfo {
             "vector-ranking".to_owned(),
             "provider-neutral".to_owned(),
             "local-task-search".to_owned(),
+            "local-task-search-packed".to_owned(),
         ],
     }
 }
@@ -274,6 +275,10 @@ mod tests {
         assert!(search_text_matches_packed("é".to_owned(), "report".to_owned()).is_err());
         assert!(search_text_matches_packed("report".to_owned(), "é".to_owned()).is_err());
         assert!(search_text_matches_packed("x".repeat(257), String::new()).is_err());
+        assert!(
+            search_text_matches_packed("x".to_owned(), "\\0".repeat(MAX_SEARCH_FIELDS))
+                .is_err()
+        );
         assert!(
             search_text_matches_packed("x".to_owned(), "\0".repeat(MAX_SEARCH_FIELDS))
                 .is_err()
