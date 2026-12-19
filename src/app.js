@@ -992,7 +992,10 @@ async function runNativeTodoSearch(token, tasksRef, searchQuery) {
       }
     }
     if(tasksRef.length<100||totalBytes<64*1024||candidateTexts.length<100){fallback();return;}
-    const matches=await window.brightdesk.searchTextMatches(searchQuery,candidateTexts);
+    if(candidateTexts.some(field=>field.includes('\0'))){fallback();return;}
+    const packedCandidates=candidateTexts.join('\0');
+    if(new TextEncoder().encode(packedCandidates).length>8*1024*1024){fallback();return;}
+    const matches=await window.brightdesk.searchTextMatchesPacked(searchQuery,packedCandidates);
     if(token!==todoNativeSearchToken||todoTasks()!==tasksRef||state.todoQuery.trim()!==searchQuery)return;
     todoNativeSearchCache={query:state.todoQuery,tasksRef,taskIds:[...new Set(matches.map(index=>candidateTaskIds[index]).filter(Boolean))]};
     renderTodoWorkspace();
