@@ -4,6 +4,7 @@ use napi_derive::napi;
 const MAX_SOURCE_BYTES: usize = 8 * 1024 * 1024;
 const MAX_EMBEDDING_DIMENSIONS: usize = 16_384;
 const MAX_VECTOR_CANDIDATES: usize = 10_000;
+fn invalid(message: &str) -> Error {
     Error::from_reason(message.to_owned())
 }
 
