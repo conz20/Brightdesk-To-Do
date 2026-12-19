@@ -167,7 +167,10 @@ pub fn search_text_matches(query: String, candidates: Vec<String>) -> Result<Vec
         .iter()
         .enumerate()
         .filter_map(|(index, candidate)| {
-            candidate.to_ascii_lowercase().contains(&needle).then_some(index as u32)
+            candidate
+                .to_ascii_lowercase()
+                .contains(&needle)
+                .then_some(index as u32)
         })
         .collect())
 }
@@ -267,7 +270,9 @@ mod tests {
         assert!(search_text_matches_packed("é".to_owned(), "report".to_owned()).is_err());
         assert!(search_text_matches_packed("report".to_owned(), "é".to_owned()).is_err());
         assert!(search_text_matches_packed("x".repeat(257), String::new()).is_err());
-        assert!(search_text_matches_packed("x".to_owned(), "\0".repeat(MAX_SEARCH_FIELDS)).is_err());
+        assert!(
+            search_text_matches_packed("x".to_owned(), "\0".repeat(MAX_SEARCH_FIELDS)).is_err()
+        );
     }
 
     #[test]
