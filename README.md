@@ -81,6 +81,8 @@ The selection is stored as an app-level display preference in the existing local
 - Changes in the side pane are kept as you make them. Tasks can be saved as a CSV file.
 - Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
 - Undo and Redo take back any change, one step at a time.
+- **Reminders while To Do is closed**: turn this on under Remind me. To Do then starts with your computer and waits in the notification area, and a click on a reminder opens its task. It is off until you choose it, and it works without the internet.
+- **Files on tasks**: add files to a task and save them again later. They stay on this device, up to 25 MB each.
 - Dictate in English into any text box. Speech becomes text on this computer, with no internet, and no sound is kept.
 - Use File for New, Info, Save, Print, Share, Export and Options.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
@@ -90,7 +92,7 @@ The selection is stored as an app-level display preference in the existing local
 - Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux.
 - Split a task into steps and tick them off one by one. The task shows how many are done.
 - Repeat a task every day, on weekdays, every week, every month or every year. Finishing it adds the next one, with its steps ready to do again.
-- Choose a date and time to be reminded. A reminder opens inside To Do, with Open, In 10 minutes and Dismiss. Reminders show only while To Do is open.
+- Choose a date and time to be reminded. A reminder opens inside To Do, with Open, In 10 minutes and Dismiss.
 - Make your own lists at the side, such as Shopping or Work. Right-click a list to rename or delete it. Deleting a list keeps its tasks.
 - Use the keyboard: Ctrl+N adds a task, Ctrl+L makes a list, Ctrl+T adds the chosen task to My Day, Ctrl+D finishes it, Ctrl+F searches and Ctrl+1 makes the side narrow. On a Mac, use Command.
 
@@ -108,7 +110,7 @@ The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in
 - Search task titles and notes; keep task data saved on this device.
 - Choose an approved bundled font family or a locally installed Aptos family for the task workspace; the preference is saved on this device and does not change task records.
 
-**Not included in this first version:** Operating-system notifications, recurring reminders, shared task lists, accounts and cloud sync.
+**Not included in this first version:** Repeating one reminder several times, shared task lists, accounts and cloud sync.
 
 ## Implementation status
 
