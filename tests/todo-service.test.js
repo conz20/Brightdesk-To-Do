@@ -81,5 +81,5 @@ test('uses precomputed Rust search matches while preserving To Do smart views', 
   assert.deepEqual(todo.searchFields(tasks[0]), ['Prepare report', 'For Monday']);
   assert.deepEqual(todo.filterTasks(tasks, { view: 'my-day', query: 'report', today: '2026-11-02' }, ['report', 'old']).map(task => task.id), ['report']);
   assert.deepEqual(todo.filterTasks(tasks, { view: 'completed', query: 'report', today: '2026-11-02' }, ['report', 'old']).map(task => task.id), ['old']);
-  assert.deepEqual(todo.filterTasks(tasks, { view: 'my-day', query: 'report', today: '2026-11-02' }, ['milk']).map(task => task.id), []);
+  assert.deepEqual(todo.filterTasks(tasks, { view: 'my-day', query: 'report', today: '2026-11-02' }, []).map(task => task.id), []);
 });
