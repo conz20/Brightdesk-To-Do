@@ -93,7 +93,7 @@ const todoAppSource = readFileSync(new URL("../src/app.js", import.meta.url), "u
 test("To Do exports bounded Rust search and routes large offline queries through it", () => {
   assert.deepEqual(exportedSearchTextMatches("report", ["Prepare REPORT", "review notes"]), [0]);
   assert.ok(todoPreloadSource.includes("native:search-text-matches"));
-  assert.ok(todoAppSource.includes("window.brightdesk.searchTextMatches(searchQuery,candidateTexts)"));
+  assert.ok(todoAppSource.includes("window.brightdesk.searchTextMatchesPacked(searchQuery,packedCandidates)"));
   assert.ok(todoAppSource.includes("tasksRef.length<100"));
   assert.ok(todoAppSource.includes("totalBytes<64*1024"));
   assert.ok(todoAppSource.includes("todoNativeSearchCache"));
