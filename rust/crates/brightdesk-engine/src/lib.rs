@@ -141,7 +141,10 @@ pub fn search_text_matches(query: String, candidates: Vec<String>) -> Result<Vec
         return Err(invalid(
             "The local task-search query must be ASCII and no longer than 256 bytes.",
         ));
-        assert!(search_text_matches_packed("x".to_owned(), "\0".repeat(MAX_SEARCH_FIELDS)).is_err());
+    }
+    if candidates.len() > MAX_SEARCH_FIELDS {
+        return Err(invalid(
+            "The local task-search request contains too many fields.",
         ));
     }
     let mut total_bytes = 0usize;
@@ -164,10 +167,7 @@ pub fn search_text_matches(query: String, candidates: Vec<String>) -> Result<Vec
         .iter()
         .enumerate()
         .filter_map(|(index, candidate)| {
-            candidate
-                .to_ascii_lowercase()
-                .contains(&needle)
-                .then_some(index as u32)
+            candidate.to_ascii_lowercase().contains(&needle).then_some(index as u32)
         })
         .collect())
 }
