@@ -497,11 +497,23 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
           value: font.value,
           choices: [...font.options].map(option => [option.value, option.text]),
           pick: value => {
-            font.value = value;
+            window.BrightdeskTodoTypography.showFont(font, value);
             font.dispatchEvent(new Event('change'));
           }
         });
       }
+      const size = $('todo-font-size');
+      if (size)
+        frame.choice(toolbar, {
+          caption: 'Font size',
+          width: 62,
+          value: size.value,
+          choices: [...size.options].map(option => [option.value, option.text]),
+          pick: value => {
+            window.BrightdeskDocumentText.showChoice(size, value);
+            size.dispatchEvent(new Event('change'));
+          }
+        });
       bar(toolbar, 'email', 'Email tasks', () => void frame.email(false));
       window.BrightdeskDictation.addTool(toolbar, undefined, 'small');
       frame.addAppearanceMenu(toolbar);
