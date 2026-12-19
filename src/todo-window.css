@@ -44,3 +44,7 @@ html.bd-todo .todo-detail-button { display: flex; align-items: center; gap: 10px
 html.bd-todo .todo-detail-button:hover { background: var(--bd-hover); }
 html.bd-todo .todo-detail-button[aria-pressed="true"] { color: var(--bd-accent2); font-weight: 600; }
 html.bd-todo .todo-detail-button.is-remove:hover { color: #fff; background: #b3261e; }
+
+/* Text size chosen for the whole document. Headings keep their proportion to it. */
+html.bd-todo [data-text-size] .todo-task-text b { font-size: var(--text-size) !important; }
+html.bd-todo [data-text-size] .todo-task-text p { font-size: calc(var(--text-size) * .9) !important; }

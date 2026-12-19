@@ -31,6 +31,10 @@ contextBridge.exposeInMainWorld('brightdesk', {
   printWithSystem: choices => ipcRenderer.invoke('print:system', choices),
   savePrintedPdf: (choices, pages, count, title) => ipcRenderer.invoke('print:save-pdf', choices, pages, count, title),
   composeEmail: message => ipcRenderer.invoke('email:compose', message),
+  startReminders: () => ipcRenderer.invoke('reminders:start'),
+  turnReminders: on => ipcRenderer.invoke('reminders:turn', on === true),
+  keepReminders: items => ipcRenderer.invoke('reminders:keep', items),
+  onOpenTask: open => ipcRenderer.on('reminders:open-task', (_event, id) => open(id)),
   armSpeechMicrophone: () => window.navigator?.userActivation?.isActive === true
     ? ipcRenderer.invoke('speech:arm-microphone')
     : Promise.reject(new Error('Start dictation from a direct user action.')),

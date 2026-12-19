@@ -411,8 +411,9 @@ function renderTodoWorkspace() {
   const todoDocument = activeDoc();
   const todoContent = $('todo-wrap').querySelector('.todo-content');
   const fontSelect = $('todo-font-family');
-  if (todoContent) todoContent.style.fontFamily = todoTypography.fontFamilyStack(todoDocument?.fontFamily);
-  if (fontSelect) fontSelect.value = todoTypography.getTodoFontFamily(todoDocument) || '';
+  if (todoContent) window.BrightdeskDocumentText.paint(todoContent, { ...todoDocument, fontFamily: todoTypography.getTodoFontFamily(todoDocument) }, { font: 'Font', size: 'Font size' });
+  window.BrightdeskDocumentText.showChoice($('todo-font-size'), todoDocument?.fontSize);
+  if (fontSelect) todoTypography.showFont(fontSelect, todoDocument?.fontFamily);
   const view = state.todoView || 'my-day';
   const titles = { 'my-day': 'My Day', important: 'Important', planned: 'Planned', tasks: 'Tasks', completed: 'Completed' };
   const descriptions = { 'my-day': 'Focus on what you want to get done today.', important: 'Keep your most important tasks close.', planned: 'See tasks that have a due date.', tasks: 'Everything you still need to do.', completed: 'Look back at what you have finished.' };
@@ -471,7 +472,7 @@ function createTodoTask(event) {
     const input = $('todo-new-title');
     // A new task belongs to the view it was written in.
     const view = state.todoView;
-    const task = window.BrightdeskTodoService.createTask({ title: input.value, myDay: view === 'my-day', important: view === 'important', dueDate: view === 'planned' ? new Date().toLocaleDateString('en-CA') : null, listId: view.startsWith('list:') ? view.slice(5) : null });
+    const task = window.BrightdeskTodoService.createTask({ title: input.value, myDay: view === 'my-day', important: view === 'important', dueDate: view === 'planned' ? new Date().toLocaleDateString('en-CA') : null, listId: view.startsWith('list:') ? view.slice(5) : null, ...window.BrightdeskProductWindow?.understood?.(input.value) });
     todoTasks().push(task); saveTodoTasks(); input.value = ''; renderTodoWorkspace(); input.focus();
   } catch (error) { $('todo-status').textContent = error.message; }
 }
@@ -955,6 +956,11 @@ editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist()
 $('notes-editor').addEventListener('input',()=>{activeDoc().text=$('notes-editor').value;persist();});
 $('todo-create-form').addEventListener('submit', createTodoTask);
 function setupTodoFontSelector() {
+  window.BrightdeskDocumentText.setupSizeMenu($('todo-font-size'), 10.5, size => {
+    state.docs.todo = { ...activeDoc(), fontSize: size };
+    persist();
+    renderTodoWorkspace();
+  });
   const select = $('todo-font-family');
   if (!select) return;
   todoTypography.FONT_FAMILIES.forEach(family => {
