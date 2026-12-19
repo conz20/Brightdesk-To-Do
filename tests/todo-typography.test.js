@@ -18,8 +18,12 @@ test('allows approved bundled families and the five Aptos system-only names', ()
   }
 });
 
-test('rejects unsafe and unknown CSS family values', () => {
-  for (const value of ['Unknown Font', 'url(javascript:alert(1))', 'Inter; background:url(x)', '', null, 42]) {
+test('accepts any font on the computer or in the Brightdesk font list, in any language', () => {
+  for (const family of ['Calibri', 'Noto Sans JP', 'Khmer Busra', 'M PLUS 1p', 'メイリオ']) assert.equal(typography.normalizeFontFamily(family), family);
+});
+
+test('rejects unsafe CSS family values', () => {
+  for (const value of ['Inter"; color: red', 'url(javascript:alert(1))', 'Inter; background:url(x)', '', null, 42]) {
     assert.equal(typography.normalizeFontFamily(value), null);
     assert.equal(typography.fontFamilyLabel(value), '');
   }
@@ -27,7 +31,7 @@ test('rejects unsafe and unknown CSS family values', () => {
 
 test('uses local Inter and system fallbacks when the requested family is unavailable', () => {
   assert.equal(typography.fontFamilyStack('Aptos Display'), '"Aptos Display", "Inter", system-ui, sans-serif');
-  assert.equal(typography.fontFamilyStack('Unknown Font'), '"Inter", system-ui, sans-serif');
+  assert.equal(typography.fontFamilyStack('Inter"; color: red'), '"Inter", system-ui, sans-serif');
   assert.equal(typography.fontFamilyStack(null), '"Inter", system-ui, sans-serif');
 });
 
@@ -59,8 +63,7 @@ test('To Do loads the local typography helper before app.js and applies the save
   assert.ok(html.indexOf('todo-typography.js') < html.indexOf('app.js'));
   assert.ok(html.includes('id="todo-font-family"'));
   assert.ok(app.includes('todoTypography.setTodoFontFamily('));
-  assert.ok(app.includes('todoTypography.fontFamilyStack('));
-  assert.ok(app.includes("todoContent.style.fontFamily"));
+  assert.ok(app.includes('BrightdeskDocumentText.paint('));
   assert.match(css, /\.todo-font-setting/);
 });
 
