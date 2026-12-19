@@ -9,7 +9,9 @@ const REQUIRED_EXPORTS = [
   'cosineSimilarity',
   'rankEmbeddings',
   'chunkSource',
-  'analyzeSource'
+  'analyzeSource',
+  'searchTextMatches',
+  'searchTextMatchesPacked'
 ];
 
 let nativeEngine = null;
@@ -51,5 +53,7 @@ module.exports = Object.freeze({
   cosineSimilarity: activeEngine.cosineSimilarity,
   rankEmbeddings: activeEngine.rankEmbeddings,
   chunkSource: activeEngine.chunkSource,
-  analyzeSource: activeEngine.analyzeSource
+  analyzeSource: activeEngine.analyzeSource,
+  searchTextMatches: activeEngine.searchTextMatches,
+  searchTextMatchesPacked: activeEngine.searchTextMatchesPacked
 });

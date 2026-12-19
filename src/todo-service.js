@@ -229,11 +229,16 @@
     return (Array.isArray(tasks) ? tasks : []).filter(task => task.id !== id);
   }
 
-  function filterTasks(tasks, options = {}) {
+  function searchFields(task) {
+    return [task.title, task.notes].map(value => String(value ?? ''));
+  }
+
+  function filterTasks(tasks, options = {}, matchedTaskIds) {
     const view = options.view || 'tasks';
     const query = String(options.query || '')
       .trim()
       .toLocaleLowerCase();
+    const matched = Array.isArray(matchedTaskIds) ? new Set(matchedTaskIds) : null;
     const today = options.today || new Date().toISOString().slice(0, 10);
     const filtered = (Array.isArray(tasks) ? tasks : []).filter(task => {
       if (view === 'completed' ? !task.completed : task.completed) return false;
@@ -241,7 +246,7 @@
       if (view === 'important' && !task.important) return false;
       if (view === 'planned' && !task.dueDate) return false;
       if (view.startsWith('list:') && task.listId !== view.slice(5)) return false;
-      if (query && !`${task.title} ${task.notes}`.toLocaleLowerCase().includes(query)) return false;
+      if (query && !(matched ? matched.has(task.id) : searchFields(task).join(' ').toLocaleLowerCase().includes(query))) return false;
       return true;
     });
     return filtered.sort((a, b) => {
@@ -259,6 +264,7 @@
     completeInList,
     deleteTask,
     filterTasks,
+    searchFields,
     nextDueDate,
     dueReminders,
     addStep,
