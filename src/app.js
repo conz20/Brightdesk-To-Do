@@ -467,7 +467,7 @@ function createTodoTask(event) {
     const input = $('todo-new-title');
     // A new task belongs to the view it was written in.
     const view = state.todoView;
-    const task = window.BrightdeskTodoService.createTask({ title: input.value, myDay: view === 'my-day', important: view === 'important', dueDate: view === 'planned' ? new Date().toLocaleDateString('en-CA') : null, listId: view.startsWith('list:') ? view.slice(5) : null });
+    const task = window.BrightdeskTodoService.createTask({ title: input.value, myDay: view === 'my-day', important: view === 'important', dueDate: view === 'planned' ? new Date().toLocaleDateString('en-CA') : null, listId: view.startsWith('list:') ? view.slice(5) : null, ...window.BrightdeskProductWindow?.understood?.(input.value) });
     todoTasks().push(task); saveTodoTasks(); input.value = ''; renderTodoWorkspace(); input.focus();
   } catch (error) { $('todo-status').textContent = error.message; }
 }
