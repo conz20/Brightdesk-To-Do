@@ -4,6 +4,7 @@ use napi_derive::napi;
 const MAX_SOURCE_BYTES: usize = 8 * 1024 * 1024;
 const MAX_EMBEDDING_DIMENSIONS: usize = 16_384;
 const MAX_VECTOR_CANDIDATES: usize = 10_000;
+const MAX_SEARCH_FIELDS: usize = 10_000;
 fn invalid(message: &str) -> Error {
     Error::from_reason(message.to_owned())
 }
@@ -271,6 +272,7 @@ mod tests {
         assert!(search_text_matches_packed("x".repeat(257), String::new()).is_err());
         assert!(search_text_matches_packed("x".to_owned(), "\\0".repeat(MAX_SEARCH_FIELDS)).is_err());
     }
+
     #[test]
     fn searches_local_task_fields_with_bounded_case_insensitive_matching() {
         let matches = search_text_matches(
