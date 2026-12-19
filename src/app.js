@@ -991,7 +991,7 @@ async function runNativeTodoSearch(token, tasksRef, searchQuery) {
         candidateTaskIds.push(task.id);
       }
     }
-    if(tasksRef.length<100||totalBytes<64*1024||candidateTexts.length<100){fallback();return;}
+    if(tasksRef.length<100||totalBytes<5*1024*1024||candidateTexts.length<100){fallback();return;}
     if(candidateTexts.some(field=>field.includes('\0'))){fallback();return;}
     const packedCandidates=candidateTexts.join('\0');
     if(new TextEncoder().encode(packedCandidates).length>8*1024*1024){fallback();return;}
