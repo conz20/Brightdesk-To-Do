@@ -94,6 +94,7 @@ The selection is stored as an app-level display preference in the existing local
 - **Snooze** a reminder for 10 minutes, an hour, this evening, tomorrow morning, next week or a time you choose.
 - Dictate in English into any text box. Speech becomes text on this computer, with no internet, and no sound is kept.
 - Use File for New, Info, Save, Print, Share, Export and Options.
+- **Templates with real pictures**: 10 ready-made lists with tasks, steps and dates (groceries, packing, housework, moving house, a party, an exam, a work day, a new job, the garden and goals) on the Home and New pages. Search or choose a group, look at a large picture, then press Create. The pictures are taken from Brightdesk To Do itself, in light and dark, so they show what opens. They come with the product and work offline.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
 - **Keyboard shortcuts** to add, finish, star and move through tasks, with the whole list under F1.
 - **More keyboard shortcuts**: F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.

@@ -1,0 +1,42 @@
+{
+  "groceries": {
+    "made": "42d58db4a1d9f985",
+    "pictures": 1
+  },
+  "packing": {
+    "made": "6d648375880468f2",
+    "pictures": 1
+  },
+  "housework": {
+    "made": "bc30685103eb16bf",
+    "pictures": 1
+  },
+  "moving": {
+    "made": "96f21e443de8ca95",
+    "pictures": 1
+  },
+  "party": {
+    "made": "44edca588342448b",
+    "pictures": 1
+  },
+  "study": {
+    "made": "a0a3ecba7e078681",
+    "pictures": 1
+  },
+  "workday": {
+    "made": "81bf500429cffa0d",
+    "pictures": 1
+  },
+  "new-job": {
+    "made": "6d57dcbcdee7619a",
+    "pictures": 1
+  },
+  "garden": {
+    "made": "90e191a8c53142ff",
+    "pictures": 1
+  },
+  "goals": {
+    "made": "03eacfdb52fb11b3",
+    "pictures": 1
+  }
+}
