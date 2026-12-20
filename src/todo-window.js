@@ -145,6 +145,14 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
       $('todo-new-title').focus();
     });
 
+  // A ready-made list, with its tasks.
+  function addReady(id) {
+    const made = window.BrightdeskTodoTemplates.build(service(), myLists(), id);
+    activeDoc().tasks = [...todoTasks(), ...made.tasks];
+    state.todoView = `list:${made.listId}`;
+    keepLists(made.lists);
+  }
+
   const newGroup = (listId = null) =>
     askListName('Name of the new group', '', 'Create', name => {
       const groups = service().addGroup(myGroups(), name);
@@ -748,6 +756,14 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
       searchBox: 'todo-search',
       statusFrom: 'todo-status',
       create: [{ caption: 'New list', drawing: 'outline', pick: newList }],
+      templates: {
+        items: window.BrightdeskTodoTemplates.items,
+        open: addReady,
+        note: 'The picture shows what opens. Dates are counted from today, and you can change everything.',
+        shape: '8 / 5',
+        width: 230,
+        first: 4
+      },
       exportCaption: 'Save tasks as CSV…',
       exportFile: () =>
         frame.saveCsv('My tasks', [
@@ -807,6 +823,7 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     renderRibbon(toolbar) {
       bar(toolbar, 'plus', 'Add a task', () => $('todo-new-title').focus()).classList.add('is-main');
       bar(toolbar, 'list', 'New list', () => void newList());
+      bar(toolbar, 'grid', 'Templates', () => frame.openNew());
       bar(toolbar, 'light', 'Suggestions', toggleSuggestions);
       const font = $('todo-font-family');
       if (font) {

@@ -1,0 +1,80 @@
+'use strict';
+
+// Every template on the New page has to have real pictures, and they have to show what opens today.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const { search, pictureName } = require('../src/frame/template-gallery');
+const settings = require('../scripts/template-picture-settings');
+const { fingerprints } = require('../scripts/template-fingerprints');
+
+const FOLDER = path.join(__dirname, '../src/template-pictures');
+const kept = JSON.parse(fs.readFileSync(path.join(FOLDER, 'index.json'), 'utf8'));
+const { items, themes = ['light'] } = settings;
+const names = items.flatMap(item =>
+  themes.flatMap(theme => Array.from({ length: item.pictures || 1 }, (_, at) => pictureName(item, { number: at + 1, dark: theme === 'dark' })))
+);
+
+test('every template is described, with its own name', () => {
+  assert.ok(items.length >= 6);
+  assert.equal(new Set(items.map(({ id }) => id)).size, items.length);
+  assert.equal(new Set(items.map(({ name }) => name)).size, items.length);
+  for (const item of items) {
+    assert.match(item.id, /^[a-z0-9-]+$/);
+    assert.ok(item.name && item.group && item.about.length > 30, item.id);
+    assert.ok(item.inside.length >= 2 && item.inside.every(Boolean), item.id);
+  }
+});
+
+test('every template has its pictures, and there are no others', () => {
+  const files = fs.readdirSync(FOLDER).filter(name => name !== 'index.json');
+  assert.deepEqual(files.sort(), [...names].sort());
+  for (const name of names) {
+    const bytes = fs.readFileSync(path.join(FOLDER, name));
+    assert.equal(bytes.toString('latin1', 0, 4) + bytes.toString('latin1', 8, 12), 'RIFFWEBP', name);
+    assert.ok(bytes.length > 1500 && bytes.length < 200_000, `${name} has ${bytes.length} bytes`);
+  }
+});
+
+test('the pictures show what the templates hold now (run "npm run templates:pictures" after a change)', () => {
+  const now = fingerprints();
+  assert.deepEqual(Object.keys(kept).sort(), items.map(({ id }) => id).sort());
+  for (const { id, pictures = 1 } of items) assert.deepEqual(kept[id], { made: now[id], pictures }, id);
+});
+
+test('templates can be found by name, by what they are for and by group', () => {
+  for (const item of items) assert.ok(search(items, { words: item.name.toUpperCase() }).includes(item), item.name);
+  const [{ group }] = items;
+  assert.deepEqual(
+    search(items, { group }),
+    items.filter(item => item.group === group)
+  );
+  assert.deepEqual(search(items, { words: 'zzzz' }), []);
+  assert.equal(search(items).length, items.length);
+});
+
+test('the New page is loaded by the window', () => {
+  const page = fs.readFileSync(path.join(__dirname, '../src/index.html'), 'utf8');
+  assert.ok(page.indexOf('frame/template-gallery.js') > 0);
+  assert.ok(page.indexOf('frame/template-gallery.js') < page.indexOf('frame/file-area.js'));
+});
+
+test('a ready-made list brings its tasks, in order, and never takes a name twice', () => {
+  const service = require('../src/todo-service');
+  const { build } = require('../src/todo-templates');
+  for (const { id, name } of items) {
+    const one = build(service, [], id);
+    assert.equal(one.lists.at(-1).name, name);
+    assert.ok(one.tasks.length >= 6, id);
+    assert.ok(
+      one.tasks.every(task => task.listId === one.listId && !task.completed && !task.remindAt),
+      id
+    );
+    assert.equal(build(service, one.lists, id).lists.at(-1).name, `${name} 2`);
+  }
+  const { tasks } = build(service, [], 'packing', { now: new Date(2027, 0, 30) });
+  assert.equal(tasks[0].dueDate, '2027-02-04');
+  assert.equal(tasks[0].steps.length, 4);
+  assert.throws(() => build(service, [], 'missing'), /not found/);
+});
