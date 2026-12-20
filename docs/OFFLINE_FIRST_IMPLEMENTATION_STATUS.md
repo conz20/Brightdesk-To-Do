@@ -45,3 +45,17 @@ Required outcome:
 Record repository, full commit SHA, build/version, OS/version/architecture, network isolation method, procedure, results, recurrence/time-zone test fixtures, benchmark and CI/report links. Do not include private tasks or local paths in logs.
 
 A Rust module existing in the repository does not prove To Do uses it in an actual local workflow.
+
+## Packaged Rust evidence, 20 December 2026
+
+Commit `bfe75e9964387f3bd14de54a96a798e932a7a947`, Node.js 26.14.0, Rust 1.100.1, Electron 45.8.0, GitHub-hosted runners.
+
+| Build | Result | Rust inside the packaged program |
+| --- | --- | --- |
+| [Build win installer](https://github.com/conz20/Brightdesk-To-Do/actions/runs/50559978625/job/156008489699) | success | Loaded and gave the right answer (win32 x64) |
+| [Build mac installer](https://github.com/conz20/Brightdesk-To-Do/actions/runs/50559978625/job/156008489657) | success | Loaded and gave the right answer (darwin arm64) |
+| [Build linux installer](https://github.com/conz20/Brightdesk-To-Do/actions/runs/50559978625/job/156008489628) | success | Loaded and gave the right answer (linux x64) |
+
+Benchmark on Linux x64 (two cores): Local task search, 5.4 MB: JavaScript 2.97 ms, Rust 2.59 ms (1.15x). Same result. **The gain is too small to notice.**
+
+**Not shown by these builds:** running the installer itself, upgrading, removing, and the offline and reconnection tests in section 8 of the contract.
