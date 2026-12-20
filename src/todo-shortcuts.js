@@ -43,6 +43,8 @@
       name: 'Lists and view',
       entries: [
         { keys: 'Mod+L', does: 'New list', builtIn: true },
+        { keys: 'Mod+Shift+G', does: 'New group', press: 'New group' },
+        { keys: 'Mod+Shift+M', does: 'Suggestions for My Day', press: 'Suggestions' },
         { keys: 'Mod+F', does: 'Search', builtIn: true },
         { keys: 'Mod+1', does: 'Make the side list narrow or wide', builtIn: true },
         { keys: 'Mod+Shift+E', does: 'Email tasks', press: 'Email tasks' }

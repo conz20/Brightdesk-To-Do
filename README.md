@@ -9,15 +9,15 @@
 
 <p align="center"><strong>Manage daily tasks, due dates and personal priorities.</strong></p>
 
-<p align="center"><a href="https://raw.githubusercontent.com/conz20/Brightdesk-To-Do/main/assets/previews/to-do.svg"><img src="assets/previews/to-do.svg" width="100%" alt="Brightdesk To Do interface design"></a></p>
+<p align="center"><a href="https://raw.githubusercontent.com/conz20/Brightdesk-To-Do/main/assets/previews/to-do.svg"><img src="assets/previews/to-do.svg" width="100%" alt="Brightdesk To Do window with sample content"></a></p>
 
-<p align="center"><sub>Select the interface image to open the full-size design.</sub></p>
+<p align="center"><sub>Select the picture to open it full size.</sub></p>
 
-> **Interface design artwork — not a screenshot.** This image shows the intended Brightdesk interface. It is not a capture from the running desktop build. A genuine product screenshot will be added after the current desktop build has been launched and its primary workflow verified.
+> **Drawn from the real product.** This is a vector drawing of the Brightdesk To Do window as it was on 20 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
 
 ## Desktop implementation
 
-This repository contains the desktop source for Brightdesk To Do. Electron hosts the desktop interface, the product module is maintained in `src/todo-service.js`, and the professional visual system is loaded from `src/design-system.css`. The image above is interface design artwork rather than a captured product screenshot.
+This repository contains the desktop source for Brightdesk To Do. Electron hosts the desktop interface, the product module is maintained in `src/todo-service.js`, and the professional visual system is loaded from `src/design-system.css`. The image above is a vector drawing of the real window.
 
 - [Desktop interface](src/index.html)
 - [Brightdesk To Do feature module](src/todo-service.js)
@@ -41,6 +41,19 @@ This product bundles the canonical Brightdesk motion stylesheet locally at `src/
 
 The stylesheet is packaged with the desktop product and does not load from GitHub or another network service at runtime. The `prefers-reduced-motion: reduce` setting disables the shared transitions and spinner animation. Motion does not replace keyboard focus, accessibility semantics or component-specific state handling.
 
+## Fonts and text sizes
+
+The Font and Font size boxes are drop-down lists you can scroll through or type in. Choose a font and size for your tasks. They are saved on this device and do not change the tasks.
+
+- The list holds about 2,070 free fonts: Google Fonts, Microsoft's open fonts, and fonts from SIL Global, Noto and other publishers. Fonts already on the computer appear too, including Aptos and other Microsoft fonts. Brightdesk never copies or supplies Microsoft's proprietary fonts. When a file asks for Calibri, Cambria, Arial, Times New Roman, Courier New, Georgia or Aptos and the computer does not have it, a built-in free font is drawn instead and the file keeps the name.
+- Type the name of a language, in English or as its speakers write it, to see the fonts that suit it. More than 120 languages are listed.
+- 160 font families are built in and work offline straight away, with at least one for every language in the list. They include free fonts with the same letter widths as Calibri, Cambria, Arial, Times New Roman, Courier New and Georgia.
+- A cloud with a down arrow marks a font that is online. Choose its name to use it straight away while connected; it takes a moment to load each time. Click the cloud to download it: the cloud goes, and the font then also works offline in every Brightdesk product.
+- **More fonts…** opens a larger view to preview, compare and install fonts.
+- Windows that ask for a name or an answer have their normal size and spacing again. The font window no longer changes them.
+
+The shared code in `src/vendor/brightdesk-fonts` and `src/vendor/brightdesk-type-preview` is copied from those repositories. `src/vendor/fonts-vendored.json` records the exact versions. Change it there, not here.
+
 ## Cross-platform consistency
 
 The Windows, macOS and Linux editions use the same approved Brightdesk interface and supported product scope. Shared layout, typography, spacing, component states and navigation follow the [Brightdesk visual and interaction standard](https://github.com/conz20/Brightdesk-suite/blob/main/docs/BRIGHTDESK_VISUAL_STANDARD.md). This product's original icon and approved accent remain the same on every operating system. Only operating-system integrations such as window controls, native file dialogs, keyboard conventions and package formats may adapt to platform conventions.
@@ -61,7 +74,7 @@ These are configured build targets, not confirmation that a package has passed i
 
 The task workspace can use one of the approved Brightdesk font families, or Aptos, Aptos Display, Aptos Mono, Aptos Narrow and Aptos Serif when the user has already installed that family locally. Aptos choices are labelled **local system only**; Microsoft font files are not included in Brightdesk installers and are not copied, redistributed or embedded. If an Aptos face is not installed, the local font stack falls back to Inter and the system sans-serif font.
 
-The selection is stored as an app-level display preference in the existing local To Do document state. Task titles, notes, due dates, priorities and completion data are unchanged. No remote font request is made.
+The selection is stored as an app-level display preference in the existing local To Do document state. Task titles, notes, due dates, priorities and completion data are unchanged. A font is downloaded only when you choose one that is not on the computer yet.
 
 ## The To Do window
 
@@ -69,6 +82,8 @@ The selection is stored as an app-level display preference in the existing local
 - Changes in the side pane are kept as you make them. Tasks can be saved as a CSV file.
 - Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
 - Undo and Redo take back any change, one step at a time.
+- **Reminders while To Do is closed**: turn this on under Remind me. To Do then starts with your computer and waits in the notification area, and a click on a reminder opens its task. It is off until you choose it, and it works without the internet.
+- **Files on tasks**: add files to a task and save them again later. They stay on this device, up to 25 MB each.
 - Dictate in English into any text box. Speech becomes text on this computer, with no internet, and no sound is kept.
 - Use File for New, Info, Save, Print, Share, Export and Options.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
@@ -78,8 +93,12 @@ The selection is stored as an app-level display preference in the existing local
 - Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux.
 - Split a task into steps and tick them off one by one. The task shows how many are done.
 - Repeat a task every day, on weekdays, every week, every month or every year. Finishing it adds the next one, with its steps ready to do again.
-- Choose a date and time to be reminded. A reminder opens inside To Do, with Open, In 10 minutes and Dismiss. Reminders show only while To Do is open.
-- Make your own lists at the side, such as Shopping or Work. Right-click a list to rename or delete it. Deleting a list keeps its tasks.
+- The program starts properly when it is installed on Windows. A setting that installed copies do not have could stop it from opening.
+- Choose a date and time to be reminded. A reminder opens inside To Do, with Open, In 10 minutes and Dismiss.
+- **Groups of lists**: put lists together in a group, drag a list in or out, and fold a group away. Taking a group apart keeps its lists.
+- **My Day** starts empty every day. Suggestions shows what is due, what was left from your last day, what is coming up, what is important and what you added lately, and adds a task with one click.
+- **Dates as you type**: write "Pay rent tomorrow at 5pm every month" and the task gets its due date, reminder and repeat. To Do shows what it understood before you add the task, and Keep as words leaves the name as you wrote it. It understands English.
+- Make your own lists at the side, such as Shopping or Work. Right-click a list to rename, move or delete it. Deleting a list keeps its tasks.
 - Use the keyboard: Ctrl+N adds a task, Ctrl+L makes a list, Ctrl+T adds the chosen task to My Day, Ctrl+D finishes it, Ctrl+F searches and Ctrl+1 makes the side narrow. On a Mac, use Command.
 
 The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in `src/frame/pdfjs/` with its licence. Printing has been checked up to the point where the job is handed to the computer. It has not been tried with a real printer on Windows, macOS or Linux. On a Mac, separate page ranges are sent as separate jobs, because macOS takes one range per job.
@@ -96,7 +115,7 @@ The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in
 - Search task titles and notes; keep task data saved on this device.
 - Choose an approved bundled font family or a locally installed Aptos family for the task workspace; the preference is saved on this device and does not change task records.
 
-**Not included in this first version:** Operating-system notifications, recurring reminders, shared task lists, accounts and cloud sync.
+**Not included in this first version:** Repeating one reminder several times, shared task lists, accounts and cloud sync.
 
 ## Implementation status
 
@@ -117,7 +136,7 @@ The root README is maintained alongside the product, not as an end-of-project ta
 
 ## Customer network policy
 
-Once installed, this product uses the internet only to check for, download and install official Brightdesk updates. The product does not provide separate in-product installer downloads, customer accounts, passwords, profiles, subscriptions, cloud storage or online services. Normal product work remains local and available offline. Initial installer distribution takes place outside the running product. Spelling checks run locally. Already-installed, integrity-verified dictionaries remain available offline. Entries that are not included in this build are catalogue information only and cannot be downloaded in-product. Future dictionary pack discovery, download and updates must use verified official Brightdesk resources; automatic hybrid fallback and the complete pack catalogue are still pending for this product.
+Once installed, this product uses the internet for two things: to check for, download and install official Brightdesk updates, and to load or download a free font marked with a cloud and arrow when you choose it or open your own work that uses it. Fonts come from the publisher's public files, no account is needed, and nothing you write is sent. The product does not provide separate in-product installer downloads, customer accounts, passwords, profiles, subscriptions, cloud storage or online services. Normal product work remains local and available offline. Initial installer distribution takes place outside the running product. Spelling checks run locally. Already-installed, integrity-verified dictionaries remain available offline. Entries that are not included in this build are catalogue information only and cannot be downloaded in-product. Future dictionary pack discovery, download and updates must use verified official Brightdesk resources; automatic hybrid fallback and the complete pack catalogue are still pending for this product.
 
 ## GitHub-hosted CI
 
@@ -175,7 +194,7 @@ Brightdesk is an independent product; these source imports do not imply Microsof
 
 ## Offline font families
 
-Brightdesk To Do includes eight font families for offline typography: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Carter One, Archivo and Geist Mono. Original font files and full OFL 1.1 notices are stored under `src/assets/fonts/` and `src/licenses/fonts/`. Shared `src/fonts.css` exposes local family variables and utility classes. Aptos is a local-system reference only; Brightdesk does not redistribute or bundle Aptos font files.
+Brightdesk To Do keeps eight of its offline font families in its own files: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Carter One, Archivo and Geist Mono. Original font files and full OFL 1.1 notices are stored under `src/assets/fonts/` and `src/licenses/fonts/`. Shared `src/fonts.css` exposes local family variables and utility classes. Aptos is a local-system reference only; Brightdesk does not redistribute or bundle Aptos font files.
 
 ## Brightdesk Suite launch registration
 
@@ -215,7 +234,6 @@ The Files page of the Brightdesk Suite lists what was worked on last. For that, 
 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
 
-
 ## Local voice conversion
 
 Brightdesk To Do opens the shared Brightdesk Voice conversion manager from its own Electron shell. The manager imports compatible local VFRM model packages, records the user's licence and source-voice permission confirmations on this device, selects input/output devices, and starts or stops the native local conversion session. Dictation remains a separate speech-to-text feature.
@@ -223,3 +241,7 @@ Brightdesk To Do opens the shared Brightdesk Voice conversion manager from its o
 The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOOL runtime and packages them as native resources. No model weights or voice samples are bundled. Imported model assets have their own licences and consent requirements.
 
 **Rollout status:** this integration is on a draft feature branch and is not in a released installer. Exact native build, local-model test and Windows/macOS/Linux installer checks must pass before release. The shared engine is tracked in [Brightdesk Voice PR #68](https://github.com/conz20/Brightdesk-Voice/pull/68).
+
+## Customer-controlled updates
+
+To Do can check for official Brightdesk updates when an internet connection is available. A detected update is **not** downloaded or installed automatically. Choose **Download update** to start the download, then choose **Restart to install** when you are ready. Update checks and downloads are optional and do not gate normal local work in To Do.

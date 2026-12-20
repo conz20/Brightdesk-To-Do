@@ -1,10 +1,14 @@
 const electron = require('electron');
+const { installFonts } = require('./vendor/brightdesk-type-preview/electron/fonts.cjs');
 const { app, BrowserWindow, Menu, ipcMain, dialog } = electron;
+installFonts(electron);
 const { createDesktopFrame } = require('./frame/desktop-frame');
 const { blockSpellCheckDownloads } = require('./spellcheck-network');
 const { keepOfficialLanguageCopy } = require('./language-pack-store');
 const { keepSavedWorkOnDisk } = require('./storage-durability');
+const { getUpdaterPreferences } = require('./update-policy');
 const { keepRecentWork, openOnlyOnce } = require('./recent-work');
+const { createBackgroundReminders } = require('./background-reminders');
 
 blockSpellCheckDownloads(app);
 keepSavedWorkOnDisk(app);
@@ -42,6 +46,47 @@ if (selectedProductId && !supportedProducts.has(selectedProductId)) {
 
 function sendUpdateState(state) { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('updates:state', state); }
 const desktopFrame = selectedProductId === 'todo' ? createDesktopFrame({ electron, productName: 'Brightdesk To Do', accent: '#2f6e1d' }) : null;
+// Reminders go on after the window is closed, when a person has turned that on.
+let reminders = null;
+let quitting = false;
+let taskToOpen = null;
+const windowIsOpen = () => Boolean(mainWindow && !mainWindow.isDestroyed());
+function openFromReminder(id) {
+  taskToOpen = id;
+  if (!windowIsOpen()) {
+    createWindow();
+    if (!autoUpdater) initUpdater();
+  }
+  else {
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
+    mainWindow.focus();
+    if (id) mainWindow.webContents.send('reminders:open-task', id);
+  }
+}
+app.on('before-quit', () => { quitting = true; });
+app.on('second-instance', (_event, values) => {
+  if (reminders && termsAccepted && !windowIsOpen() && !values.includes('--background')) openFromReminder(null);
+});
+const ownReminders = action => (event, ...values) => {
+  if (!senderIsMain(event) || event.senderFrame !== event.sender.mainFrame || !reminders) throw new Error('Invalid sender.');
+  return action(...values);
+};
+ipcMain.handle('reminders:start', ownReminders(() => {
+  const task = taskToOpen;
+  taskToOpen = null;
+  return { on: reminders.isOn(), shown: reminders.takeShown(), task };
+}));
+ipcMain.handle('reminders:turn', ownReminders(on => { reminders.turn(on === true); return reminders.isOn(); }));
+ipcMain.handle('reminders:keep', ownReminders(items => { reminders.keep(items); }));
+function startReminders() {
+  if (process.platform === 'win32') app.setAppUserModelId('org.brightdesk.todo');
+  reminders = createBackgroundReminders({ electron, icon: path.join(__dirname, 'assets', 'reminder-icon.png'), hasWindow: windowIsOpen, openWindow: openFromReminder });
+  reminders.start();
+}
+// Started with the computer: reminders only, without a window.
+const startedQuietly = () => process.argv.includes('--background') || (process.platform === 'darwin' && app.getLoginItemSettings().wasOpenedAtLogin);
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1440, height: 920, minWidth: 980, minHeight: 680,
@@ -118,6 +163,7 @@ function acceptTermsAndContinue() {
   if (!agreementWindow) return;
   termsAccepted = true;
   agreementWindow.close();
+  startReminders();
   createWindow();
   initUpdater();
 }
@@ -279,11 +325,10 @@ function initUpdater() {
   }
   try {
     ({ autoUpdater } = require('electron-updater'));
-    autoUpdater.autoDownload = true;
-    autoUpdater.autoInstallOnAppQuit = true;
+    Object.assign(autoUpdater, getUpdaterPreferences());
     autoUpdater.allowUnverifiedLinuxPackages = false;
     autoUpdater.on('checking-for-update', () => sendUpdateState({ status: 'checking', message: 'Checking for updates…' }));
-    autoUpdater.on('update-available', info => sendUpdateState({ status: 'available', message: `Brightdesk ${info.version} is available. Downloading the suite and updated product features automatically…` }));
+    autoUpdater.on('update-available', info => sendUpdateState({ status: 'available', message: `Brightdesk ${info.version} is available. Download the update when you are ready.` }));
     autoUpdater.on('update-not-available', () => sendUpdateState({ status: 'current', message: 'Brightdesk is up to date.' }));
     autoUpdater.on('download-progress', p => sendUpdateState({ status: 'downloading', message: `Downloading update: ${Math.round(p.percent)}%` }));
     autoUpdater.on('update-downloaded', info => sendUpdateState({ status: 'downloaded', message: `Brightdesk ${info.version} and its updated product features are ready. Restart to apply the update.` }));
@@ -343,7 +388,6 @@ ipcMain.handle('updates:check', async event => { if (!senderIsMain(event)) throw
 ipcMain.handle('updates:download', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); if (!autoUpdater) return { ok: false }; await autoUpdater.downloadUpdate(); return { ok: true }; });
 ipcMain.handle('updates:install', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); if (!autoUpdater) return { ok: false }; autoUpdater.quitAndInstall(); return { ok: true }; });
 
-app.whenReady().then(async () => { app.setName(packageConfig.productName || 'Brightdesk'); dictionaryService = new DictionaryService(app.getPath('userData')); voiceManagerHost = createVoiceManagerHost({electron,productName:'Brightdesk To Do',getMainWindow:()=>mainWindow});
-Menu.setApplicationMenu(null); termsAccepted = await hasCurrentTermsAcceptance(); if (termsAccepted) { createWindow(); initUpdater(); } else { createAgreementWindow(); } app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) { if (termsAccepted) createWindow(); else createAgreementWindow(); } }); });
+app.whenReady().then(async () => { app.setName(packageConfig.productName || 'Brightdesk'); dictionaryService = new DictionaryService(app.getPath('userData')); voiceManagerHost = createVoiceManagerHost({electron,productName:'Brightdesk To Do',getMainWindow:()=>mainWindow}); Menu.setApplicationMenu(null); termsAccepted = await hasCurrentTermsAcceptance(); if (termsAccepted) { startReminders(); if (!startedQuietly()) { createWindow(); initUpdater(); } else if (!reminders.isOn()) app.quit(); } else { createAgreementWindow(); } app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) { if (termsAccepted) createWindow(); else createAgreementWindow(); } }); });
 app.on('before-quit', () => { void voiceManagerHost?.dispose(); });
-app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+app.on('window-all-closed', () => { if (!quitting && reminders?.staysOpen()) return; if (process.platform !== 'darwin') app.quit(); });
