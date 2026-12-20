@@ -77,6 +77,7 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
   let lists = null;
   let suggest = null;
   let chipRow = null;
+  let parts = null;
   const DRAGGED = 'application/x-brightdesk-list';
 
   const myLists = () => (Array.isArray(activeDoc().lists) ? activeDoc().lists : []);
@@ -182,6 +183,8 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
         .map(group => ({ caption: `Move to ${group.name}`, pick: () => moveTo(list.id, group.id) })),
       ...(list.groupId ? [{ caption: 'Take out of its group', pick: () => moveTo(list.id, null) }] : []),
       { caption: 'Move to a new group…', pick: () => void newGroup(list.id) },
+      { caption: 'Icon…', pick: () => parts.chooseIcon(list) },
+      { caption: 'Duplicate list', pick: () => parts.copyList(list) },
       {
         caption: 'Rename list…',
         pick: () => void askListName('List name', list.name, 'Rename', name => keepLists(service().renameList(myLists(), list.id, name)))
@@ -221,7 +224,7 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
   function drawList(list) {
     const view = `list:${list.id}`;
     const button = make('button', { type: 'button', className: 'bd-side-item todo-list-item', title: list.name, draggable: true }, [
-      frame.icon('list', 17),
+      frame.icon(list.icon || 'list', 17),
       make('span', { className: 'todo-view-name', text: list.name }),
       make('span', { className: 'todo-view-count', text: String(shown(view).length || '') })
     ]);
@@ -359,7 +362,10 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
       const remove = make('button', { type: 'button', title: 'Delete step' }, [frame.icon('close', 13)]);
       remove.setAttribute('aria-label', `Delete step: ${step.text}`);
       remove.addEventListener('click', () => rework(now => service().removeStep(now, step.id)));
-      return make('div', { className: `todo-step${step.done ? ' is-done' : ''}` }, [check, words, remove]);
+      const toTask = make('button', { type: 'button', title: 'Make this step a task' }, [frame.icon('list', 14)]);
+      toTask.setAttribute('aria-label', `Make a task of this step: ${step.text}`);
+      toTask.addEventListener('click', () => parts.stepToTask(task.id, step.id));
+      return make('div', { className: `todo-step${step.done ? ' is-done' : ''}` }, [check, words, toTask, remove]);
     });
     details.steps.replaceChildren(...rows, details.addStep);
     details.newStep.placeholder = rows.length ? 'Next step' : 'Add step';
@@ -450,11 +456,6 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
       part.addEventListener('click', action);
       return part;
     };
-    const later = () => {
-      const time = new Date(Date.now() + 10 * 60000);
-      const two = value => String(value).padStart(2, '0');
-      return `${time.toLocaleDateString('en-CA')}T${two(time.getHours())}:${two(time.getMinutes())}`;
-    };
     box.append(
       make('span', { text: 'Reminder' }),
       make('b', { text: task.title }),
@@ -462,7 +463,7 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
         answer({ reminded: true });
         openTask(task.id);
       }),
-      button('In 10 minutes', () => answer({ remindAt: later() })),
+      parts.snoozeButton(answer),
       button('Dismiss', () => answer({ reminded: true }))
     );
     document.body.append(box);
@@ -572,6 +573,7 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     repeat.addEventListener('change', () => change({ repeat: repeat.value }));
     const list = make('select');
     list.addEventListener('change', () => change({ listId: list.value }));
+    const categories = make('div', { className: 'todo-detail-categories' });
     const box = make('div', { className: 'todo-details' }, [
       title,
       steps,
@@ -584,11 +586,12 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
       make('label', {}, ['Repeat', repeat]),
       make('label', {}, ['List', list]),
       make('label', {}, ['Priority', priority]),
+      categories,
       files,
       make('label', {}, ['Note', notes]),
       remove
     ]);
-    return { box, whileClosed, files, addFile, title, steps, addStep, newStep, myDay, important, reminder, due, repeat, list, priority, notes };
+    return { box, categories, whileClosed, files, addFile, title, steps, addStep, newStep, myDay, important, reminder, due, repeat, list, priority, notes };
   }
 
   function fillDetails() {
@@ -600,6 +603,7 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     details.title.value = task.title;
     fillSteps(task);
     fillFiles(task);
+    parts.fillCategories(details.categories, task);
     details.reminder.value = task.remindAt || '';
     details.repeat.value = task.repeat || '';
     details.list.replaceChildren(make('option', { value: '', text: 'Tasks' }), ...myLists().map(list => make('option', { value: list.id, text: list.name })));
@@ -664,7 +668,14 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
       $('todo-view-description').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
     document.querySelectorAll('.todo-task-card').forEach(card => {
       arrangeNotes(card);
-      card.querySelector('.todo-task-text').addEventListener('click', () => openTask(card.dataset.taskId));
+      parts.arrangeCard(
+        card,
+        todoTasks().find(item => item.id === card.dataset.taskId)
+      );
+      card.addEventListener('click', event => {
+        if (event.target.closest('button, input, form')) return;
+        if (!parts.choose(event, card.dataset.taskId) && event.target.closest('.todo-task-text')) openTask(card.dataset.taskId);
+      });
       card.tabIndex = 0;
       card.addEventListener('keydown', event => {
         if (event.key === 'Enter' && event.target === card) openTask(card.dataset.taskId);
@@ -672,6 +683,7 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     });
     if (pane.isOpen('task')) fillDetails();
     markChosen();
+    parts.arrange();
   }
 
   const line = task =>
@@ -682,7 +694,9 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     service().filterTasks(todoTasks(), {
       view: state.todoView,
       query: state.todoQuery,
-      today: today()
+      today: today(),
+      sort: activeDoc().sorts?.[state.todoView],
+      categories: parts.categories()
     });
 
   function start() {
@@ -694,7 +708,9 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     lists.setAttribute('aria-label', 'My lists');
     document.addEventListener('keydown', useShortcut);
     setTimeout(() => void beginReminders(), 600);
-    window.BrightdeskTodoFiles.tidy(service().filesIn(todoTasks())).catch(error => console.warn('Unused files could not be removed.', error));
+    window.BrightdeskTodoFiles.tidy([...service().filesIn(todoTasks()), ...window.BrightdeskTodoExtras.photosIn(activeDoc().looks)]).catch(error =>
+      console.warn('Unused files could not be removed.', error)
+    );
     const panel = $('todo-wrap');
     panel.classList.add('bd-panel');
     const side = panel.querySelector('.todo-sidebar');
@@ -709,6 +725,8 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     });
     side.append(lists);
     pane = frame.addPane(panel);
+    parts = window.BrightdeskTodoParts.create({ lists: myLists, openTask, pane: () => pane });
+    $('todo-task-list').before(parts.tools, parts.bar);
     details = makeDetails();
     pane.add('task', details.box);
     suggest = make('div', { className: 'todo-suggest' });
@@ -733,7 +751,7 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
       exportCaption: 'Save tasks as CSV…',
       exportFile: () =>
         frame.saveCsv('My tasks', [
-          ['Task', 'Done', 'Due', 'Repeat', 'List', 'Priority', 'Important', 'Steps', 'Note'],
+          ['Task', 'Done', 'Due', 'Repeat', 'List', 'Priority', 'Important', 'Categories', 'Steps', 'Note'],
           ...todoTasks().map(task => [
             task.title,
             task.completed ? 'Yes' : 'No',
@@ -742,6 +760,11 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
             myLists().find(list => list.id === task.listId)?.name || 'Tasks',
             task.priority,
             task.important ? 'Yes' : 'No',
+            parts
+              .categories()
+              .filter(item => task.categories?.includes(item.id))
+              .map(item => item.name)
+              .join(', '),
             (task.steps || []).map(step => `${step.done ? '[x]' : '[ ]'} ${step.text}`).join('\n'),
             task.notes
           ])
@@ -779,6 +802,7 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     start,
     arrange,
     understood,
+    parts: () => parts,
     tabs: [['home', 'Home']],
     renderRibbon(toolbar) {
       bar(toolbar, 'plus', 'Add a task', () => $('todo-new-title').focus()).classList.add('is-main');

@@ -420,7 +420,7 @@ function renderTodoWorkspace() {
   document.querySelectorAll('[data-todo-view]').forEach(button => button.classList.toggle('active', button.dataset.todoView === view));
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-  const tasks = window.BrightdeskTodoService.filterTasks(todoTasks(), { view, query: state.todoQuery, today });
+  const tasks = window.BrightdeskTodoService.filterTasks(todoTasks(), { view, query: state.todoQuery, today, sort: activeDoc().sorts?.[view], categories: window.BrightdeskTodoExtras.categoriesOf(activeDoc().categories) });
   $('todo-task-count').textContent = `${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`;
   const list = $('todo-task-list'); list.innerHTML = '';
   if (!tasks.length) {

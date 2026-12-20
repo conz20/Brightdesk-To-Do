@@ -48,3 +48,60 @@ html.bd-todo .todo-detail-button.is-remove:hover { color: #fff; background: #b32
 /* Text size chosen for the whole document. Headings keep their proportion to it. */
 html.bd-todo [data-text-size] .todo-task-text b { font-size: var(--text-size) !important; }
 html.bd-todo [data-text-size] .todo-task-text p { font-size: calc(var(--text-size) * .9) !important; }
+
+/* The row above the tasks, and several tasks at once */
+html.bd-todo .todo-tools { display: flex; flex: none; flex-wrap: wrap; gap: 6px; margin: 0 2px 10px; }
+html.bd-todo .todo-tools button { display: inline-flex; align-items: center; gap: 6px; height: 30px; min-height: 0; padding: 0 11px; color: #fff; background: rgba(0, 0, 0, .34); border: 0; border-radius: 4px; font: inherit; font-size: 12.5px; cursor: pointer; }
+html.bd-todo .todo-tools button:hover { background: rgba(0, 0, 0, .52); }
+html.bd-todo .todo-tools button:focus-visible { outline: 2px solid #fff; }
+html.bd-todo .todo-tools svg, html.bd-todo .todo-tools svg * { stroke: #fff; }
+html.bd-todo .todo-chosen:not([hidden]) { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 3px; min-height: 40px; margin: 0 2px 8px; padding: 3px 12px; color: var(--bd-ink2); background: var(--bd-field); border-radius: 5px; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); font-size: 13px; }
+html.bd-todo .todo-chosen b { margin-right: 6px; font-weight: 600; }
+html.bd-todo .todo-chosen button { display: inline-flex; align-items: center; gap: 5px; height: 30px; min-height: 0; padding: 0 8px; color: var(--bd-ink2); background: none; border: 0; border-radius: 4px; font: inherit; cursor: pointer; }
+html.bd-todo .todo-chosen button:hover { background: var(--bd-hover); }
+html.bd-todo .todo-chosen label { display: inline-flex; align-items: center; gap: 6px; margin: 0 4px; }
+html.bd-todo .todo-chosen input { width: 138px; height: 28px; min-height: 0; margin: 0; padding: 0 6px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 4px; font: inherit; }
+html.bd-todo .todo-task-card.is-marked { background: var(--bd-tint); outline: 2px solid var(--bd-accent2); outline-offset: -2px; }
+
+/* Backgrounds */
+html.bd-todo .todo-content.has-colour { background: var(--look); }
+html.bd-todo .todo-content.has-photo { background: #333 linear-gradient(rgba(0, 0, 0, .18), rgba(0, 0, 0, .18)) center / cover; background-image: linear-gradient(rgba(0, 0, 0, .18), rgba(0, 0, 0, .18)), var(--photo); }
+html.bd-todo.bd-dark .todo-content.has-colour { background: linear-gradient(rgba(12, 16, 20, .55), rgba(12, 16, 20, .55)), var(--look); }
+html.bd-todo.bd-dark .todo-content.has-photo { background-image: linear-gradient(rgba(12, 16, 20, .55), rgba(12, 16, 20, .55)), var(--photo); }
+html.bd-todo .todo-looks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin: 0 0 14px; }
+html.bd-todo.bd-window .bd-dialog .todo-look { display: flex; align-items: end; height: 64px; padding: 7px 9px; color: #fff; background: var(--look); border: 2px solid transparent; border-radius: 6px; font-weight: 600; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+html.bd-todo.bd-window .bd-dialog .todo-look.is-garden { background: linear-gradient(#2f7d86 55%, #3c7a3f 55%); }
+html.bd-todo.bd-window .bd-dialog .todo-look[aria-pressed="true"] { border-color: var(--bd-field); outline: 2px solid var(--bd-accent2); }
+html.bd-todo .bd-dialog small { display: block; margin: 8px 0; color: var(--bd-quiet); font-size: 12.5px; }
+
+/* Icons of lists */
+html.bd-todo .todo-icon-choices { display: grid; grid-template-columns: repeat(8, 44px); gap: 8px; }
+html.bd-todo.bd-window .bd-dialog .todo-icon-choice { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; color: var(--bd-ink2); background: var(--bd-bar); border: 2px solid transparent; border-radius: 6px; }
+html.bd-todo.bd-window .bd-dialog .todo-icon-choice:hover { background: var(--bd-hover); }
+html.bd-todo.bd-window .bd-dialog .todo-icon-choice[aria-pressed="true"] { border-color: var(--bd-accent2); background: var(--bd-tint); }
+
+/* Categories */
+html.bd-todo :is(.todo-category, .todo-dot).is-red { --cat: #d13438; }
+html.bd-todo :is(.todo-category, .todo-dot).is-orange { --cat: #e8720c; }
+html.bd-todo :is(.todo-category, .todo-dot).is-yellow { --cat: #d9aa00; }
+html.bd-todo :is(.todo-category, .todo-dot).is-green { --cat: #2e9e4f; }
+html.bd-todo :is(.todo-category, .todo-dot).is-teal { --cat: #119a96; }
+html.bd-todo :is(.todo-category, .todo-dot).is-blue { --cat: #3a66d6; }
+html.bd-todo :is(.todo-category, .todo-dot).is-purple { --cat: #8a55d4; }
+html.bd-todo :is(.todo-category, .todo-dot).is-pink { --cat: #e45fa0; }
+html.bd-todo :is(.todo-category, .todo-dot).is-brown { --cat: #96633a; }
+html.bd-todo :is(.todo-category, .todo-dot).is-grey { --cat: #7d828b; }
+html.bd-todo .todo-categories { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0 2px; }
+html.bd-todo.bd-window .todo-category { display: inline-flex; align-items: center; width: auto; height: 22px; min-height: 0; margin: 0; padding: 0 9px; color: var(--bd-ink2); background: color-mix(in srgb, var(--cat) 20%, var(--bd-field)); border: 1px solid color-mix(in srgb, var(--cat) 60%, var(--bd-field)); border-radius: 11px; font: inherit; font-size: 12px; cursor: pointer; }
+html.bd-todo .todo-detail-categories { display: grid; gap: 6px; }
+html.bd-todo .todo-detail-categories > div { display: flex; flex-wrap: wrap; gap: 6px; }
+html.bd-todo .todo-caption { font-size: 13px; }
+html.bd-todo.bd-window .todo-detail-categories .todo-category { opacity: .72; }
+html.bd-todo.bd-window .todo-detail-categories .todo-category[aria-pressed="true"] { color: #fff; background: color-mix(in srgb, var(--cat) 78%, #000); border-color: transparent; font-weight: 600; opacity: 1; }
+html.bd-todo.bd-window .todo-link { width: auto; min-height: 0; height: 22px; margin: 0; padding: 0 2px; color: var(--bd-accent2); background: none; border: 0; font: inherit; font-size: 12.5px; cursor: pointer; }
+html.bd-todo .todo-category-rows { display: grid; gap: 8px; }
+html.bd-todo .todo-category-rows > div { display: grid; grid-template-columns: 28px 1fr max-content; align-items: center; gap: 9px; }
+html.bd-todo.bd-window .bd-dialog .todo-category-rows input { height: 32px; margin: 0; }
+html.bd-todo.bd-window .bd-dialog .todo-dot { width: 24px; height: 24px; min-height: 0; padding: 0; background: var(--cat); border: 0; border-radius: 50%; }
+html.bd-todo.bd-window .bd-dialog .todo-cross { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; color: var(--bd-quiet); background: none; border: 0; }
+html.bd-todo .todo-reminder button { display: inline-flex; align-items: center; gap: 5px; }
