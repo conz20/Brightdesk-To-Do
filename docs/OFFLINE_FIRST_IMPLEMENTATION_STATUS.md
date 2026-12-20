@@ -64,10 +64,10 @@ Benchmark on Linux x64 (two cores): Local task search, 5.4 MB: JavaScript 2.97 m
 
 | System | Result |
 | --- | --- |
-| Windows Server 2025 x64, installer, commit `ae1c0a8`, GitHub job 156059403681 | Passed |
-| Linux x64, deb and AppImage, commit `ae1c0a8`, GitHub job 156059403693 | Passed |
-| macOS arm64, disk image, commit `ae1c0a8`, GitHub job 156059403668 | Passed |
-| macOS arm64, package, same job | Failed: macOS updated another copy on the computer and left Applications empty. Fixed with `isRelocatable: false`; the repeat run is outstanding |
+| Windows Server 2025 x64, installer, commit `f778cb9`, [GitHub job 156146481317](https://github.com/conz20/Brightdesk-To-Do/actions/jobs/156146481317) | Passed |
+| Linux x64, deb and AppImage, commit `f778cb9`, [GitHub job 156146481286](https://github.com/conz20/Brightdesk-To-Do/actions/jobs/156146481286) | Passed |
+| macOS arm64, disk image and package, commit `f778cb9`, [GitHub job 156146481314](https://github.com/conz20/Brightdesk-To-Do/actions/jobs/156146481314) | Passed |
+| Later merges of `main`, on Linux x64 from the source | Full test suite, required Rust and offline use passed; the installers are built and tested again in the pull request |
 
 The internet is replaced by a local stand-in that records every request made by the windows and by the program behind them. Nothing was requested until new fonts were asked for, and then only `raw.githubusercontent.com` was contacted. Automatic updates stay switched off until a release exists.
 
