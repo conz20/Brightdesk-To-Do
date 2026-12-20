@@ -237,3 +237,7 @@ Opening the program while it is already open now shows the open window. Two copi
 ## Customer-controlled updates
 
 To Do can check for official Brightdesk updates when an internet connection is available. A detected update is **not** downloaded or installed automatically. Choose **Download update** to start the download, then choose **Restart to install** when you are ready. Update checks and downloads are optional and do not gate normal local work in To Do.
+
+## Local Rust engine
+
+Search first runs in JavaScript. For very large task collections (at least 100 tasks and 5 MiB of plain English text) the local Rust engine is used, and it looks through the same words. Both take about 3 milliseconds on the test data, so this is not a speed gain today. If the Rust engine cannot load, JavaScript does all the work and nothing is lost. Every installer build starts the packaged program and checks that Rust answers a search inside it, on Windows, macOS and Linux. Rust works only on this computer and has no network access.
