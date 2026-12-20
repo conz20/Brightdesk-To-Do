@@ -33,6 +33,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
   startReminders: () => ipcRenderer.invoke('reminders:start'),
   turnReminders: on => ipcRenderer.invoke('reminders:turn', on === true),
   keepReminders: items => ipcRenderer.invoke('reminders:keep', items),
+  showTaskCount: (count, picture) => ipcRenderer.invoke('tasks:count', count, picture),
   onOpenTask: open => ipcRenderer.on('reminders:open-task', (_event, id) => open(id)),
   armSpeechMicrophone: () => window.navigator?.userActivation?.isActive === true
     ? ipcRenderer.invoke('speech:arm-microphone')

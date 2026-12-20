@@ -4,6 +4,8 @@
   const priorities = new Set(['low', 'normal', 'high']);
   const repeats = new Set(['daily', 'weekdays', 'weekly', 'monthly', 'yearly']);
 
+  const extras = () => (typeof module !== 'undefined' && module.exports ? require('./todo-extras') : root.BrightdeskTodoExtras);
+
   function timestamp(value) {
     const date = value instanceof Date ? value : new Date(value || Date.now());
     if (Number.isNaN(date.getTime())) throw new Error('A valid date is required.');
@@ -177,6 +179,7 @@
     let dueDate = nextDueDate(task.dueDate, task.repeat, repeatDay);
     while (dueDate <= today) dueDate = nextDueDate(dueDate, task.repeat, repeatDay);
     const copy = {
+      ...(task.categories ? { categories: task.categories } : {}),
       ...createTask(
         {
           ...task,
@@ -314,15 +317,17 @@
       if (view === 'important' && !task.important) return false;
       if (view === 'planned' && !task.dueDate) return false;
       if (view.startsWith('list:') && task.listId !== view.slice(5)) return false;
-      if (query && !`${task.title} ${task.notes}`.toLocaleLowerCase().includes(query)) return false;
+      const named = (options.categories || []).filter(item => task.categories?.includes(item.id)).map(item => item.name);
+      if (query && !`${task.title} ${task.notes} ${named.join(' ')}`.toLocaleLowerCase().includes(query)) return false;
       return true;
     });
-    return filtered.sort((a, b) => {
+    filtered.sort((a, b) => {
       if (a.dueDate && b.dueDate && a.dueDate !== b.dueDate) return a.dueDate.localeCompare(b.dueDate);
       if (a.dueDate && !b.dueDate) return -1;
       if (!a.dueDate && b.dueDate) return 1;
       return String(a.createdAt).localeCompare(String(b.createdAt));
     });
+    return options.sort ? extras().sortTasks(filtered, options.sort) : filtered;
   }
 
   const service = {
