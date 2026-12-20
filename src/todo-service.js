@@ -4,6 +4,8 @@
   const priorities = new Set(['low', 'normal', 'high']);
   const repeats = new Set(['daily', 'weekdays', 'weekly', 'monthly', 'yearly']);
 
+  const extras = () => (typeof module !== 'undefined' && module.exports ? require('./todo-extras') : root.BrightdeskTodoExtras);
+
   function timestamp(value) {
     const date = value instanceof Date ? value : new Date(value || Date.now());
     if (Number.isNaN(date.getTime())) throw new Error('A valid date is required.');
@@ -177,6 +179,7 @@
     let dueDate = nextDueDate(task.dueDate, task.repeat, repeatDay);
     while (dueDate <= today) dueDate = nextDueDate(dueDate, task.repeat, repeatDay);
     const copy = {
+      ...(task.categories ? { categories: task.categories } : {}),
       ...createTask(
         {
           ...task,
@@ -302,8 +305,10 @@
     return (Array.isArray(tasks) ? tasks : []).filter(task => task.id !== id);
   }
 
-  function searchFields(task) {
-    return [task.title, task.notes].map(value => String(value ?? ''));
+  // The words a search looks through. Rust is given the same text, so both find the same tasks.
+  function searchText(task, categories = []) {
+    const named = categories.filter(item => task.categories?.includes(item.id)).map(item => item.name);
+    return [task.title, task.notes, ...named].map(value => String(value ?? '')).join(' ');
   }
 
   function filterTasks(tasks, options = {}, matchedTaskIds) {
@@ -319,15 +324,16 @@
       if (view === 'important' && !task.important) return false;
       if (view === 'planned' && !task.dueDate) return false;
       if (view.startsWith('list:') && task.listId !== view.slice(5)) return false;
-      if (query && !(matched ? matched.has(task.id) : searchFields(task).join(' ').toLocaleLowerCase().includes(query))) return false;
+      if (query && !(matched ? matched.has(task.id) : searchText(task, options.categories).toLocaleLowerCase().includes(query))) return false;
       return true;
     });
-    return filtered.sort((a, b) => {
+    filtered.sort((a, b) => {
       if (a.dueDate && b.dueDate && a.dueDate !== b.dueDate) return a.dueDate.localeCompare(b.dueDate);
       if (a.dueDate && !b.dueDate) return -1;
       if (!a.dueDate && b.dueDate) return 1;
       return String(a.createdAt).localeCompare(String(b.createdAt));
     });
+    return options.sort ? extras().sortTasks(filtered, options.sort) : filtered;
   }
 
   const service = {
@@ -337,7 +343,7 @@
     completeInList,
     deleteTask,
     filterTasks,
-    searchFields,
+    searchText,
     nextDueDate,
     dueReminders,
     addStep,

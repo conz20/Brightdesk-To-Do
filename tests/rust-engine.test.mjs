@@ -103,3 +103,19 @@ test("packed To Do Rust search preserves field indexes", () => {
   assert.deepEqual(exportedSearchTextMatchesPacked("report", "Prepare REPORT\0review notes\0report due"), [0, 2]);
   assert.throws(() => exportedSearchTextMatchesPacked("é", "report"), /ASCII/i);
 });
+
+test("Rust finds the same tasks as JavaScript, also by category and across the title and notes", async () => {
+  const { default: todo } = await import("../src/todo-service.js");
+  const categories = [{ id: "home", name: "Household" }, { id: "work", name: "Office" }];
+  const tasks = [
+    { id: "a", title: "Prepare report", notes: "for Monday", categories: ["work"], createdAt: "1" },
+    { id: "b", title: "Buy milk", notes: "", categories: ["home"], createdAt: "2" },
+    { id: "c", title: "Call Sam", notes: "about the report", createdAt: "3" }
+  ];
+  const packed = tasks.map(task => todo.searchText(task, categories)).join("\0");
+  for (const [query, expected] of [["OFFICE", ["a"]], ["report for", ["a"]], ["report", ["a", "c"]], ["household", ["b"]], ["nothing", []]]) {
+    const rust = exportedSearchTextMatchesPacked(query, packed).map(index => tasks[index].id);
+    assert.deepEqual(Array.from(rust), expected, query);
+    assert.deepEqual(todo.filterTasks(tasks, { query, categories }).map(task => task.id), expected, query);
+  }
+});

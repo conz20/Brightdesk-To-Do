@@ -9,6 +9,7 @@ const { keepSavedWorkOnDisk } = require('./storage-durability');
 const { getUpdaterPreferences } = require('./update-policy');
 const { keepRecentWork, openOnlyOnce } = require('./recent-work');
 const { createBackgroundReminders } = require('./background-reminders');
+const { createTaskCount } = require('./task-count');
 
 blockSpellCheckDownloads(app);
 keepSavedWorkOnDisk(app);
@@ -79,6 +80,8 @@ ipcMain.handle('reminders:start', ownReminders(() => {
 }));
 ipcMain.handle('reminders:turn', ownReminders(on => { reminders.turn(on === true); return reminders.isOn(); }));
 ipcMain.handle('reminders:keep', ownReminders(items => { reminders.keep(items); }));
+const taskCount = createTaskCount({ electron, getWindow: () => mainWindow });
+ipcMain.handle('tasks:count', ownReminders((count, picture) => { taskCount.show(count, picture); }));
 function startReminders() {
   if (process.platform === 'win32') app.setAppUserModelId('org.brightdesk.todo');
   reminders = createBackgroundReminders({ electron, icon: path.join(__dirname, 'assets', 'reminder-icon.png'), hasWindow: windowIsOpen, openWindow: openFromReminder });

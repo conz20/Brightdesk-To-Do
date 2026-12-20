@@ -397,6 +397,7 @@ function presentSlides() {
 }
 let todoNativeSearchCache = null;
 let todoNativeSearchToken = 0;
+const todoCategories = () => window.BrightdeskTodoExtras.categoriesOf(activeDoc().categories);
 function invalidateTodoNativeSearch() { todoNativeSearchToken += 1; todoNativeSearchCache = null; }
 function todoTasks() { return Array.isArray(activeDoc().tasks) ? activeDoc().tasks : (activeDoc().tasks = []); }
 function saveTodoTasks() { invalidateTodoNativeSearch(); persist(); $('todo-status').textContent = 'Saved on this device'; }
@@ -424,8 +425,9 @@ function renderTodoWorkspace() {
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
   const activeTasks = todoTasks();
-  const cacheMatches = todoNativeSearchCache && todoNativeSearchCache.query === state.todoQuery && todoNativeSearchCache.tasksRef === activeTasks;
-  const tasks = window.BrightdeskTodoService.filterTasks(activeTasks, { view, query: state.todoQuery, today }, cacheMatches ? todoNativeSearchCache.taskIds : undefined);
+  const categories = todoCategories();
+  const cacheMatches = todoNativeSearchCache && todoNativeSearchCache.query === state.todoQuery && todoNativeSearchCache.tasksRef === activeTasks && todoNativeSearchCache.keptCategories === activeDoc().categories;
+  const tasks = window.BrightdeskTodoService.filterTasks(activeTasks, { view, query: state.todoQuery, today, sort: activeDoc().sorts?.[view], categories }, cacheMatches ? todoNativeSearchCache.taskIds : undefined);
   $('todo-task-count').textContent = `${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`;
   const list = $('todo-task-list'); list.innerHTML = '';
   if (!tasks.length) {
@@ -992,16 +994,15 @@ async function runNativeTodoSearch(token, tasksRef, searchQuery) {
     const info=await window.brightdesk.getNativeEngineInfo();
     if(token!==todoNativeSearchToken||todoTasks()!==tasksRef||state.todoQuery.trim()!==searchQuery)return;
     if(info?.native!==true||searchQuery.length>256||Array.from(searchQuery).some(character=>character.codePointAt(0)>127)){fallback();return;}
-    const candidateTexts=[],candidateTaskIds=[];
+    const candidateTexts=[],candidateTaskIds=[],categories=todoCategories(),keptCategories=activeDoc().categories;
     let totalBytes=0;
     for(const task of tasksRef){
-      for(const field of window.BrightdeskTodoService.searchFields(task)){
-        if(Array.from(field).some(character=>character.codePointAt(0)>127)){fallback();return;}
-        totalBytes+=new TextEncoder().encode(field).length;
-        if(candidateTexts.length>=10_000||totalBytes>8*1024*1024){fallback();return;}
-        candidateTexts.push(field);
-        candidateTaskIds.push(task.id);
-      }
+      const text=window.BrightdeskTodoService.searchText(task,categories);
+      if(Array.from(text).some(character=>character.codePointAt(0)>127)){fallback();return;}
+      totalBytes+=new TextEncoder().encode(text).length;
+      if(candidateTexts.length>=10_000||totalBytes>8*1024*1024){fallback();return;}
+      candidateTexts.push(text);
+      candidateTaskIds.push(task.id);
     }
     if(tasksRef.length<100||totalBytes<5*1024*1024||candidateTexts.length<100){fallback();return;}
     if(candidateTexts.some(field=>field.includes('\0'))){fallback();return;}
@@ -1009,7 +1010,7 @@ async function runNativeTodoSearch(token, tasksRef, searchQuery) {
     if(new TextEncoder().encode(packedCandidates).length>8*1024*1024){fallback();return;}
     const matches=await window.brightdesk.searchTextMatchesPacked(searchQuery,packedCandidates);
     if(token!==todoNativeSearchToken||todoTasks()!==tasksRef||state.todoQuery.trim()!==searchQuery)return;
-    todoNativeSearchCache={query:state.todoQuery,tasksRef,taskIds:[...new Set(matches.map(index=>candidateTaskIds[index]).filter(Boolean))]};
+    todoNativeSearchCache={query:state.todoQuery,tasksRef,keptCategories,taskIds:[...new Set(matches.map(index=>candidateTaskIds[index]).filter(Boolean))]};
     renderTodoWorkspace();
   } catch { fallback(); }
 }

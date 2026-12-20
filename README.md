@@ -84,6 +84,14 @@ The selection is stored as an app-level display preference in the existing local
 - Undo and Redo take back any change, one step at a time.
 - **Reminders while To Do is closed**: turn this on under Remind me. To Do then starts with your computer and waits in the notification area, and a click on a reminder opens its task. It is off until you choose it, and it works without the internet.
 - **Files on tasks**: add files to a task and save them again later. They stay on this device, up to 25 MB each.
+- **Sort** each list and view by due date, importance, name, priority or newest first, either way round. Every list remembers its own order.
+- **Copy a list** with its tasks and steps, and give a list one of 24 icons. Right-click the list for both.
+- **Make a step a task** of its own with the button beside the step.
+- **Change several tasks at once**: hold Ctrl (Command on a Mac) or Shift and click, or choose them all. Then finish, date, star, move, categorise or delete them together.
+- **Categories** with your own names and colours. Click one on a task to see every task that has it; search finds them too.
+- **Backgrounds**: a plain colour, the drawn garden, or a photo of your own for each list. Photos are made smaller and stay on this device.
+- **A number on the taskbar or dock icon** for tasks due today or late, or for My Day, or none. On Linux it shows only on desktops that support it.
+- **Snooze** a reminder for 10 minutes, an hour, this evening, tomorrow morning, next week or a time you choose.
 - Dictate in English into any text box. Speech becomes text on this computer, with no internet, and no sound is kept.
 - Use File for New, Info, Save, Print, Share, Export and Options.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
