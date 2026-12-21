@@ -13,7 +13,7 @@
 
 <p align="center"><sub>Select the picture to open it full size.</sub></p>
 
-> **Drawn from the real product.** This is a vector drawing of the Brightdesk To Do window as it was on 21 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
+> **Drawn from the real product.** This is a vector drawing of the Brightdesk To Do window as it was on the evening of 21 December 2026, with the new Templates button, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
 
 ## Desktop implementation
 
