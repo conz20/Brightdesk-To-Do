@@ -277,6 +277,78 @@
         ['See friends more often', 14, { repeat: 'monthly' }],
         ['Look back at how it is going', 90]
       ]
+    },
+    {
+      id: 'wedding',
+      name: 'Wedding',
+      group: 'Events',
+      about: 'The big steps on the way to the day, in the order they have to be done.',
+      inside: ['Six months in small steps', 'Who to book first', 'The last week'],
+      words: 'marriage celebration party planning',
+      tasks: [
+        ['Set a day and a budget', 7, { important: true }],
+        ['Book the place', 14, { important: true, steps: ['Visit three places', 'Ask what is included', 'Pay the deposit'] }],
+        ['Write the guest list', 21],
+        ['Book photographer and music', 35],
+        ['Send the invitations', 80],
+        ['Choose food and cake', 95, { steps: ['Ask about allergies', 'Taste the cake'] }],
+        ['Rings and clothes', 110],
+        ['The last week', 173, { steps: ['Seating plan', 'Pay the last bills', 'Pack for the trip', 'Sleep'] }],
+        ['The wedding', 180, { important: true }]
+      ]
+    },
+    {
+      id: 'car',
+      name: 'Looking after the car',
+      group: 'Home',
+      about: 'Small checks that keep a car safe, and the dates you must not miss.',
+      inside: ['Checks every month', 'Before a long drive', 'Service and insurance'],
+      words: 'vehicle maintenance service tyres',
+      tasks: [
+        ['Check the tyres', 3, { repeat: 'monthly', steps: ['Pressure', 'Tread', 'Spare tyre'] }],
+        ['Check oil and water', 3, { repeat: 'monthly' }],
+        ['Fill up the washer water', 5, { repeat: 'monthly' }],
+        ['Clean the inside', 9, { repeat: 'monthly' }],
+        ['Book the yearly service', 20, { important: true }],
+        ['Renew the insurance', 45, { important: true, notes: 'Compare two other prices first' }],
+        ['Before a long drive', 30, { steps: ['Lights', 'Water and snacks', 'First aid kit', 'Charger'] }]
+      ]
+    },
+    {
+      id: 'camping',
+      name: 'Camping weekend',
+      group: 'Travel',
+      about: 'Two nights outdoors without forgetting the tent pegs.',
+      inside: ['Tent, kitchen and clothes', 'What to check at home', 'Before you leave the campsite'],
+      words: 'outdoor tent hiking nature trip',
+      tasks: [
+        ['Book the campsite', 1, { important: true }],
+        ['Put up the tent at home once', 5],
+        ['Sleeping things', 9, { steps: ['Tent and pegs', 'Sleeping bags', 'Mats', 'Torch'] }],
+        ['Kitchen box', 9, { steps: ['Stove and gas', 'Pan and plates', 'Matches', 'Washing-up liquid'] }],
+        ['Food for two days', 10, { steps: ['Water', 'Breakfast', 'Something to grill', 'Snacks'] }],
+        ['Clothes and first aid', 10, { steps: ['Warm jumper', 'Rain jacket', 'Sunscreen', 'Plasters'] }],
+        ['Check the weather and fire rules', 10, { important: true }],
+        ['Leave the place clean', 12, { steps: ['Fire is out', 'Rubbish in the car', 'Look around once more'] }]
+      ]
+    },
+    {
+      id: 'spring-clean',
+      name: 'Tidy the whole house',
+      group: 'Home',
+      about: 'One room at a time over two weeks, with a bag for things that can go.',
+      inside: ['A room every other day', 'What to keep, give away and throw out', 'Places people forget'],
+      words: 'declutter cleaning spring organise',
+      tasks: [
+        ['Get three boxes: keep, give away, throw out', 0, { important: true }],
+        ['Hall and shoes', 1],
+        ['Kitchen cupboards', 3, { steps: ['Old spices', 'Lids without boxes', 'Under the sink'] }],
+        ['Wardrobe', 5, { steps: ['Try things on', 'Mend or give away', 'Winter things up high'] }],
+        ['Bathroom', 7, { steps: ['Old medicine to the pharmacy', 'Empty bottles'] }],
+        ['Papers and desk', 9, { steps: ['Tax papers', 'Instructions', 'Old bills'] }],
+        ['Behind and under everything', 11],
+        ['Take the boxes away', 13, { important: true }]
+      ]
     }
   ];
 
