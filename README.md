@@ -13,7 +13,7 @@
 
 <p align="center"><sub>Select the picture to open it full size.</sub></p>
 
-> **Drawn from the real product.** This is a vector drawing of the Brightdesk To Do window as it was on 20 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
+> **Drawn from the real product.** This is a vector drawing of the Brightdesk To Do window as it was on 21 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
 
 ## Desktop implementation
 
@@ -94,6 +94,7 @@ The selection is stored as an app-level display preference in the existing local
 - **Snooze** a reminder for 10 minutes, an hour, this evening, tomorrow morning, next week or a time you choose.
 - Dictate in English into any text box. Speech becomes text on this computer, with no internet, and no sound is kept.
 - Use File for New, Info, Save, Print, Share, Export and Options.
+- **Templates with real pictures**: 10 ready-made lists with tasks, steps and dates (groceries, packing, housework, moving house, a party, an exam, a work day, a new job, the garden and goals) on the Home and New pages. Search or choose a group, look at a large picture, then press Create. The pictures are taken from Brightdesk To Do itself, in light and dark, so they show what opens. They come with the product and work offline.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
 - **Keyboard shortcuts** to add, finish, star and move through tasks, with the whole list under F1.
 - **More keyboard shortcuts**: F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
@@ -238,13 +239,17 @@ The installer includes the Brightdesk Voice engine, which is compiled during the
 
 ### Installer icon
 
-The Windows, macOS and Linux installers use `assets/branding/icons/to-do.svg`. Before, they carried the default Electron icon.
+The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `assets/branding/icons/to-do.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer.
 
 ### Recent work
 
 The Files page of the Brightdesk Suite lists what was worked on last. For that, `src/recent-work.js` keeps the title and the time of up to 20 changed pieces of work in the folder `Brightdesk Recent Work`, beside this program's own data folder. The work itself is not copied and nothing leaves the computer. Deleted work is taken off the list.
 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
+
+### Mac microphone permission
+
+A signed Mac build blocks the microphone unless the installer declares it. `installer/entitlements.mac.plist` now does, so dictation and local voice conversion can ask for permission once the installers are signed. This has not been tested in a signed build, because signing credentials are not set up yet.
 
 ## Local voice conversion
 
