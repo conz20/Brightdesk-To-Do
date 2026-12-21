@@ -349,6 +349,24 @@
         ['Behind and under everything', 11],
         ['Take the boxes away', 13, { important: true }]
       ]
+    },
+    // Its tasks come from the studio handbook in WordCraft (MIT, see THIRD_PARTY_NOTICES.md).
+    {
+      id: 'open-studio',
+      name: 'Open and close the studio',
+      group: 'Work',
+      about: 'What the first person does in the morning and the last one at night, in a shop, a studio or a club.',
+      inside: ['The four things that open the room', 'What to leave tidy at night', 'The cleaning shift of the month'],
+      words: 'shop opening closing routine club artcraft wordcraft',
+      tasks: [
+        ['Switch on the main breaker by the door', 0, { important: true }],
+        ['Open both skylights unless it is raining', 0],
+        ['Start the kettle', 0],
+        ['Check the booking sheet', 0, { steps: ['Kiln', 'Press'] }],
+        ['Leave the tables the way you would like to find them', 0, { steps: ['Wipe the tables', 'Label what is yours', 'Put back what you borrowed'] }],
+        ['Lights off, windows shut, door locked', 0, { important: true }],
+        ['My cleaning shift this month', 14]
+      ]
     }
   ];
 
