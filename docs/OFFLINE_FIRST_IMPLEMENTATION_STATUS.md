@@ -64,10 +64,11 @@ Benchmark on Linux x64 (two cores): Local task search, 5.4 MB: JavaScript 2.97 m
 
 | System | Result |
 | --- | --- |
-| Windows Server 2025 x64, installer, commit `f778cb9`, [GitHub job 156146481317](https://github.com/conz20/Brightdesk-To-Do/actions/jobs/156146481317) | Passed |
-| Linux x64, deb and AppImage, commit `f778cb9`, [GitHub job 156146481286](https://github.com/conz20/Brightdesk-To-Do/actions/jobs/156146481286) | Passed |
-| macOS arm64, disk image and package, commit `f778cb9`, [GitHub job 156146481314](https://github.com/conz20/Brightdesk-To-Do/actions/jobs/156146481314) | Passed |
+| Windows Server 2025 x64, installer, commit `7525dc8`, [GitHub job 156180912631](https://github.com/conz20/Brightdesk-To-Do/actions/jobs/156180912631) | Passed |
+| macOS arm64, disk image and package, commit `7525dc8`, [GitHub job 156180912582](https://github.com/conz20/Brightdesk-To-Do/actions/jobs/156180912582) | Passed |
+| Linux x64, deb and AppImage, commit `7525dc8`, [GitHub job 156180912593](https://github.com/conz20/Brightdesk-To-Do/actions/jobs/156180912593) | Passed |
 | Later merges of `main`, on Linux x64 from the source | Full test suite, required Rust and offline use passed; the installers are built and tested again in the pull request |
+| macOS on Intel processors | Outstanding: GitHub's free Macs are Apple silicon; the universal build is not yet run on an Intel Mac |
 
 The internet is replaced by a local stand-in that records every request made by the windows and by the program behind them. Nothing was requested until new fonts were asked for, and then only `raw.githubusercontent.com` was contacted. Automatic updates stay switched off until a release exists.
 
