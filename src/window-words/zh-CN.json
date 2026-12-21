@@ -353,5 +353,8 @@
   "Sort these tasks": "对这些任务排序",
   "Background of this list": "此列表的背景",
   "Make the side list narrow or wide": "让侧边列表变窄或变宽",
-  "Reminders for a closed window are not available.": "窗口关闭时的提醒不可用。"
+  "Reminders for a closed window are not available.": "窗口关闭时的提醒不可用。",
+  "Start from nothing": "从零开始",
+  "Start up": "启动",
+  "Show the Home page when Brightdesk To Do starts": "启动 Brightdesk To Do 时显示主页"
 }

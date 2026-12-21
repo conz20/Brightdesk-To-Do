@@ -353,5 +353,8 @@
   "Sort these tasks": "これらのタスクを並べ替え",
   "Background of this list": "このリストの背景",
   "Make the side list narrow or wide": "サイド リストを狭く、または広くする",
-  "Reminders for a closed window are not available.": "ウィンドウを閉じているときの通知は使用できません。"
+  "Reminders for a closed window are not available.": "ウィンドウを閉じているときの通知は使用できません。",
+  "Start from nothing": "一から始める",
+  "Start up": "起動",
+  "Show the Home page when Brightdesk To Do starts": "Brightdesk To Do の起動時にホームを表示"
 }

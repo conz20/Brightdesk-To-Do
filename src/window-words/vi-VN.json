@@ -353,5 +353,8 @@
   "Sort these tasks": "Sắp xếp các việc này",
   "Background of this list": "Nền của danh sách này",
   "Make the side list narrow or wide": "Làm danh sách bên hẹp hoặc rộng",
-  "Reminders for a closed window are not available.": "Lời nhắc khi cửa sổ đóng không khả dụng."
+  "Reminders for a closed window are not available.": "Lời nhắc khi cửa sổ đóng không khả dụng.",
+  "Start from nothing": "Bắt đầu từ đầu",
+  "Start up": "Khởi động",
+  "Show the Home page when Brightdesk To Do starts": "Hiện Trang chủ khi Brightdesk To Do khởi động"
 }

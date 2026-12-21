@@ -353,5 +353,8 @@
   "Sort these tasks": "이 작업 정렬",
   "Background of this list": "이 목록의 배경",
   "Make the side list narrow or wide": "사이드 목록을 좁게 또는 넓게",
-  "Reminders for a closed window are not available.": "창이 닫혀 있을 때의 알림은 사용할 수 없습니다."
+  "Reminders for a closed window are not available.": "창이 닫혀 있을 때의 알림은 사용할 수 없습니다.",
+  "Start from nothing": "처음부터 시작",
+  "Start up": "시작",
+  "Show the Home page when Brightdesk To Do starts": "Brightdesk To Do 시작 시 홈 표시"
 }
