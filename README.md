@@ -96,6 +96,7 @@ The selection is stored as an app-level display preference in the existing local
 - Use File for New, Info, Save, Print, Share, Export and Options.
 - **Templates with real pictures**: 10 ready-made lists with tasks, steps and dates (groceries, packing, housework, moving house, a party, an exam, a work day, a new job, the garden and goals) on the Home and New pages. Search or choose a group, look at a large picture, then press Create. The pictures are taken from Brightdesk To Do itself, in light and dark, so they show what opens. They come with the product and work offline.
 - **Opens on Home, like Word**: the window starts on the Home page, with a blank file, the template pictures and recent work. Back or Esc goes straight to your work, and File > Options > Start up turns this off. `tests/start-on-home.test.js` covers it.
+- **A real picture of the empty file**: like Word, the empty file is the first card among the templates on Home and New, with a picture of what opens, taken from the product itself in light and dark. `npm run templates:pictures blank` takes it again.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
 - **Keyboard shortcuts** to add, finish, star and move through tasks, with the whole list under F1.
 - **More keyboard shortcuts**: F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
