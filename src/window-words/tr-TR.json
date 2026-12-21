@@ -353,5 +353,8 @@
   "Sort these tasks": "Bu görevleri sırala",
   "Background of this list": "Bu listenin arka planı",
   "Make the side list narrow or wide": "Yan listeyi dar veya geniş yap",
-  "Reminders for a closed window are not available.": "Pencere kapalıyken hatırlatıcılar kullanılamaz."
+  "Reminders for a closed window are not available.": "Pencere kapalıyken hatırlatıcılar kullanılamaz.",
+  "Start from nothing": "Sıfırdan başla",
+  "Start up": "Başlangıç",
+  "Show the Home page when Brightdesk To Do starts": "Brightdesk To Do başladığında ana sayfayı göster"
 }

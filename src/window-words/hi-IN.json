@@ -353,5 +353,8 @@
   "Sort these tasks": "इन कार्यों को क्रमबद्ध करें",
   "Background of this list": "इस सूची की पृष्ठभूमि",
   "Make the side list narrow or wide": "साइड सूची को पतला या चौड़ा करें",
-  "Reminders for a closed window are not available.": "विंडो बंद होने पर अनुस्मारक उपलब्ध नहीं हैं।"
+  "Reminders for a closed window are not available.": "विंडो बंद होने पर अनुस्मारक उपलब्ध नहीं हैं।",
+  "Start from nothing": "शून्य से शुरू करें",
+  "Start up": "शुरुआत",
+  "Show the Home page when Brightdesk To Do starts": "Brightdesk To Do शुरू होने पर मुखपृष्ठ दिखाएँ"
 }

@@ -353,5 +353,8 @@
   "Sort these tasks": "Отсортировать эти задачи",
   "Background of this list": "Фон этого списка",
   "Make the side list narrow or wide": "Сделать боковой список узким или широким",
-  "Reminders for a closed window are not available.": "Напоминания при закрытом окне недоступны."
+  "Reminders for a closed window are not available.": "Напоминания при закрытом окне недоступны.",
+  "Start from nothing": "Начать с нуля",
+  "Start up": "Запуск",
+  "Show the Home page when Brightdesk To Do starts": "Показывать главную при запуске Brightdesk To Do"
 }

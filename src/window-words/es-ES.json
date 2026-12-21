@@ -353,5 +353,8 @@
   "Sort these tasks": "Ordenar estas tareas",
   "Background of this list": "Fondo de esta lista",
   "Make the side list narrow or wide": "Hacer la lista lateral estrecha o ancha",
-  "Reminders for a closed window are not available.": "Los recordatorios con la ventana cerrada no están disponibles."
+  "Reminders for a closed window are not available.": "Los recordatorios con la ventana cerrada no están disponibles.",
+  "Start from nothing": "Empezar desde cero",
+  "Start up": "Inicio",
+  "Show the Home page when Brightdesk To Do starts": "Mostrar la página de inicio al abrir Brightdesk To Do"
 }
