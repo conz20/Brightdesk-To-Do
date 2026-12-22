@@ -305,11 +305,18 @@
     return (Array.isArray(tasks) ? tasks : []).filter(task => task.id !== id);
   }
 
-  function filterTasks(tasks, options = {}) {
+  // The words a search looks through. Rust is given the same text, so both find the same tasks.
+  function searchText(task, categories = []) {
+    const named = categories.filter(item => task.categories?.includes(item.id)).map(item => item.name);
+    return [task.title, task.notes, ...named].map(value => String(value ?? '')).join(' ');
+  }
+
+  function filterTasks(tasks, options = {}, matchedTaskIds) {
     const view = options.view || 'tasks';
     const query = String(options.query || '')
       .trim()
       .toLocaleLowerCase();
+    const matched = Array.isArray(matchedTaskIds) ? new Set(matchedTaskIds) : null;
     const today = options.today || new Date().toISOString().slice(0, 10);
     const filtered = (Array.isArray(tasks) ? tasks : []).filter(task => {
       if (view === 'completed' ? !task.completed : task.completed) return false;
@@ -317,8 +324,7 @@
       if (view === 'important' && !task.important) return false;
       if (view === 'planned' && !task.dueDate) return false;
       if (view.startsWith('list:') && task.listId !== view.slice(5)) return false;
-      const named = (options.categories || []).filter(item => task.categories?.includes(item.id)).map(item => item.name);
-      if (query && !`${task.title} ${task.notes} ${named.join(' ')}`.toLocaleLowerCase().includes(query)) return false;
+      if (query && !(matched ? matched.has(task.id) : searchText(task, options.categories).toLocaleLowerCase().includes(query))) return false;
       return true;
     });
     filtered.sort((a, b) => {
@@ -337,6 +343,7 @@
     completeInList,
     deleteTask,
     filterTasks,
+    searchText,
     nextDueDate,
     dueReminders,
     addStep,

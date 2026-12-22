@@ -71,3 +71,15 @@ test('deletes only the selected task', () => {
   assert.deepEqual(todo.deleteTask(tasks, 'first').map(t => t.id), ['second']);
   assert.equal(tasks.length, 2);
 });
+
+test('uses precomputed Rust search matches while preserving To Do smart views', () => {
+  const tasks = [
+    todo.createTask({ title: 'Prepare report', notes: 'For Monday', myDay: true }, { ...fixed, id: 'report' }),
+    todo.createTask({ title: 'Buy milk', notes: 'Groceries', myDay: true }, { ...fixed, id: 'milk' }),
+    todo.setCompleted(todo.createTask({ title: 'Old report', notes: 'Archived' }, { ...fixed, id: 'old' }), true, { now: fixed.now })
+  ];
+  assert.equal(todo.searchText(tasks[0]), 'Prepare report For Monday');
+  assert.deepEqual(todo.filterTasks(tasks, { view: 'my-day', query: 'report', today: '2026-11-02' }, ['report', 'old']).map(task => task.id), ['report']);
+  assert.deepEqual(todo.filterTasks(tasks, { view: 'completed', query: 'report', today: '2026-11-02' }, ['report', 'old']).map(task => task.id), ['old']);
+  assert.deepEqual(todo.filterTasks(tasks, { view: 'my-day', query: 'report', today: '2026-11-02' }, []).map(task => task.id), []);
+});
