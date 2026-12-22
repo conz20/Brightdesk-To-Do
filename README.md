@@ -113,6 +113,7 @@ The selection is stored as an app-level display preference in the existing local
 - **Opens on Home, like Word**: the window starts on the Home page, with a blank file, the template pictures and recent work. Back or Esc goes straight to your work, and File > Options > Start up turns this off. `tests/start-on-home.test.js` covers it.
 - **A real picture of the empty file**: like Word, the empty file is the first card among the templates on Home and New, with a picture of what opens, taken from the product itself in light and dark. `npm run templates:pictures blank` takes it again.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
+- The Print page starts with the default printer of the computer and says when a printer is paused or offline. It leaves out colour or two-sided printing when the printer has said it cannot do them, takes margins of your own in centimetres, and opens the printer settings of the computer to add a printer. What comes out of the printer is the same paper as the preview.
 - **Keyboard shortcuts** to add, finish, star and move through tasks, with the whole list under F1.
 - **More keyboard shortcuts**: F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Email your work as text, or save a PDF to attach. To Do opens your own email program; you choose who it goes to and press Send.
@@ -127,7 +128,7 @@ The selection is stored as an app-level display preference in the existing local
 - Make your own lists at the side, such as Shopping or Work. Right-click a list to rename, move or delete it. Deleting a list keeps its tasks.
 - Use the keyboard: Ctrl+N adds a task, Ctrl+L makes a list, Ctrl+T adds the chosen task to My Day, Ctrl+D finishes it, Ctrl+F searches and Ctrl+1 makes the side narrow. On a Mac, use Command.
 
-The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in `src/frame/pdfjs/` with its licence. Printing has been checked up to the point where the job is handed to the computer. It has not been tried with a real printer on Windows, macOS or Linux. On a Mac, separate page ranges are sent as separate jobs, because macOS takes one range per job.
+The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in `src/frame/pdfjs/` with its licence. The Print page is the shared one of [Brightdesk-Printing](https://github.com/conz20/Brightdesk-Printing/blob/main/docs/print-page.md), copied into `src/vendor/brightdesk-printing/` and never edited here. On 22 December 2026 real jobs were printed through a Linux print queue and the finished pages were compared with the preview. It has not been tried on Windows or macOS or on a physical printer yet.
 
 `src/frame/` holds the window shared by the Brightdesk products, and `src/todo-window.js` holds the parts that belong to To Do. Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, which `scripts/prepare-speech-model.js` fetches and checks when To Do is packaged; To Do itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
 
