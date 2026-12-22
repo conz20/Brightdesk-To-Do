@@ -294,6 +294,8 @@ Search first runs in JavaScript. For very large task collections (at least 100 t
 - after closing and reopening, all the tasks are still there and search finds them;
 - no request carries the tasks, and nothing tries to reach anywhere except the official update locations. In the current run, To Do made no network attempts at all.
 
+The installed-program check (`scripts/verify-offline-work.js`) accepts that the Windows and macOS installers collect the Terms agreement during installation, so the installed program opens straight into the product there. On Linux the check still requires the first-launch Terms window.
+
 It needs a display, so `npm test` skips it. To run it on Windows or macOS, use `BRIGHTDESK_OFFLINE_E2E=1 npm run test:offline`. On Linux, put `xvfb-run -a` in front. To keep the evidence files, set `BRIGHTDESK_OFFLINE_REPORT` to a folder. `.github/workflows/offline-acceptance.yml` runs the test on Windows, macOS and Linux for every change to To Do, and keeps the evidence for 30 days.
 
 The test runs To Do from its source code. The installed builds, update checks against a real release, and reminders while To Do is closed have not been tested offline yet, so the offline-first status stays **Not yet evidenced** until they are.
