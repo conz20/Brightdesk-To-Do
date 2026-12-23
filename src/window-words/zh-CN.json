@@ -489,5 +489,14 @@
   "What the first person does in the morning and the last one at night, in a shop, a studio or a club.": "在商店、工作室或俱乐部里，早上第一个人和晚上最后一个人要做的事。",
   "The four things that open the room": "开启房间的四件事",
   "What to leave tidy at night": "晚上要收拾整齐的地方",
-  "The cleaning shift of the month": "本月的清洁轮值"
+  "The cleaning shift of the month": "本月的清洁轮值",
+  "Print what is on show": "打印当前显示的内容",
+  "Print everything": "全部打印",
+  "Also what is hidden or finished": "包括隐藏或已完成的内容",
+  "Print the open task": "打印打开的任务",
+  "Fit width": "适合宽度",
+  "Show the whole width": "显示整个宽度",
+  "Not taking jobs": "不接受任务",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "已发送，但打印机已暂停。恢复后会打印。",
+  "Sent, but the printer is offline. It prints when the printer is back.": "已发送，但打印机处于离线状态。重新上线后会打印。"
 }

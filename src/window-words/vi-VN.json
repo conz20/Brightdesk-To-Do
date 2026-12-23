@@ -489,5 +489,14 @@
   "What the first person does in the morning and the last one at night, in a shop, a studio or a club.": "Việc người đến đầu tiên buổi sáng và người về cuối cùng buổi tối làm, ở cửa hàng, xưởng hay câu lạc bộ.",
   "The four things that open the room": "Bốn việc để mở phòng",
   "What to leave tidy at night": "Những gì cần để gọn gàng buổi tối",
-  "The cleaning shift of the month": "Ca dọn dẹp của tháng"
+  "The cleaning shift of the month": "Ca dọn dẹp của tháng",
+  "Print what is on show": "In nội dung đang hiển thị",
+  "Print everything": "In tất cả",
+  "Also what is hidden or finished": "Cả mục bị ẩn hoặc đã xong",
+  "Print the open task": "In công việc đang mở",
+  "Fit width": "Vừa chiều rộng",
+  "Show the whole width": "Hiện toàn bộ chiều rộng",
+  "Not taking jobs": "Không nhận lệnh in",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Đã gửi, nhưng máy in đang tạm dừng. Máy sẽ in khi hoạt động lại.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Đã gửi, nhưng máy in đang ngoại tuyến. Máy sẽ in khi kết nối lại."
 }

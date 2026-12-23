@@ -489,5 +489,14 @@
   "What the first person does in the morning and the last one at night, in a shop, a studio or a club.": "Что делает первый человек утром и последний вечером в магазине, мастерской или клубе.",
   "The four things that open the room": "Четыре вещи, с которых открывается помещение",
   "What to leave tidy at night": "Что оставить в порядке вечером",
-  "The cleaning shift of the month": "Дежурство по уборке в этом месяце"
+  "The cleaning shift of the month": "Дежурство по уборке в этом месяце",
+  "Print what is on show": "Печатать то, что показано",
+  "Print everything": "Печатать всё",
+  "Also what is hidden or finished": "Включая скрытое и завершённое",
+  "Print the open task": "Печатать открытую задачу",
+  "Fit width": "По ширине",
+  "Show the whole width": "Показать всю ширину",
+  "Not taking jobs": "Не принимает задания",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Отправлено, но принтер приостановлен. Печать начнётся, когда он возобновит работу.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Отправлено, но принтер не в сети. Печать начнётся, когда он снова появится."
 }

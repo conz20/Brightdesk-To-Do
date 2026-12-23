@@ -489,5 +489,14 @@
   "What the first person does in the morning and the last one at night, in a shop, a studio or a club.": "Cosa fa la prima persona al mattino e l’ultima la sera, in un negozio, uno studio o un club.",
   "The four things that open the room": "Le quattro cose che aprono la sala",
   "What to leave tidy at night": "Cosa lasciare in ordine la sera",
-  "The cleaning shift of the month": "Il turno di pulizia del mese"
+  "The cleaning shift of the month": "Il turno di pulizia del mese",
+  "Print what is on show": "Stampa ciò che è visibile",
+  "Print everything": "Stampa tutto",
+  "Also what is hidden or finished": "Anche ciò che è nascosto o completato",
+  "Print the open task": "Stampa l’attività aperta",
+  "Fit width": "Adatta alla larghezza",
+  "Show the whole width": "Mostra tutta la larghezza",
+  "Not taking jobs": "Non accetta lavori",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Inviato, ma la stampante è in pausa. Stamperà quando riparte.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Inviato, ma la stampante è offline. Stamperà quando torna disponibile."
 }

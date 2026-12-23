@@ -489,5 +489,14 @@
   "What the first person does in the morning and the last one at night, in a shop, a studio or a club.": "किसी दुकान, स्टूडियो या क्लब में सुबह पहला व्यक्ति और रात में आख़िरी व्यक्ति क्या करता है।",
   "The four things that open the room": "चार चीज़ें जो कमरा खोलती हैं",
   "What to leave tidy at night": "रात में क्या साफ़-सुथरा छोड़ना है",
-  "The cleaning shift of the month": "इस महीने की सफ़ाई की पारी"
+  "The cleaning shift of the month": "इस महीने की सफ़ाई की पारी",
+  "Print what is on show": "जो दिख रहा है उसे प्रिंट करें",
+  "Print everything": "सब कुछ प्रिंट करें",
+  "Also what is hidden or finished": "छिपे या पूरे हुए भी",
+  "Print the open task": "खुला कार्य प्रिंट करें",
+  "Fit width": "चौड़ाई में फ़िट करें",
+  "Show the whole width": "पूरी चौड़ाई दिखाएँ",
+  "Not taking jobs": "काम नहीं ले रहा",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "भेज दिया, पर प्रिंटर रुका हुआ है। फिर शुरू होने पर प्रिंट होगा।",
+  "Sent, but the printer is offline. It prints when the printer is back.": "भेज दिया, पर प्रिंटर ऑफ़लाइन है। वापस आने पर प्रिंट होगा।"
 }

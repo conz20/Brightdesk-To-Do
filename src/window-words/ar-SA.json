@@ -489,5 +489,14 @@
   "What the first person does in the morning and the last one at night, in a shop, a studio or a club.": "ما يفعله أول شخص في الصباح وآخر شخص في الليل، في متجر أو استوديو أو نادٍ.",
   "The four things that open the room": "الأمور الأربعة التي تفتح القاعة",
   "What to leave tidy at night": "ما يجب تركه مرتبًا في الليل",
-  "The cleaning shift of the month": "مناوبة التنظيف لهذا الشهر"
+  "The cleaning shift of the month": "مناوبة التنظيف لهذا الشهر",
+  "Print what is on show": "طباعة ما هو معروض",
+  "Print everything": "طباعة كل شيء",
+  "Also what is hidden or finished": "بما في ذلك المخفي والمكتمل",
+  "Print the open task": "طباعة المهمة المفتوحة",
+  "Fit width": "ملاءمة العرض",
+  "Show the whole width": "إظهار العرض كاملاً",
+  "Not taking jobs": "لا تقبل المهام",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "أُرسلت، لكن الطابعة متوقفة مؤقتًا. ستطبع عند استئنافها.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "أُرسلت، لكن الطابعة غير متصلة. ستطبع عند عودتها."
 }

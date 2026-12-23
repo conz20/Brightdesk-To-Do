@@ -489,5 +489,14 @@
   "What the first person does in the morning and the last one at night, in a shop, a studio or a club.": "Bir dükkânda, atölyede veya kulüpte sabah ilk gelen ve gece son çıkan kişinin yaptıkları.",
   "The four things that open the room": "Salonu açan dört şey",
   "What to leave tidy at night": "Gece düzenli bırakılacaklar",
-  "The cleaning shift of the month": "Ayın temizlik nöbeti"
+  "The cleaning shift of the month": "Ayın temizlik nöbeti",
+  "Print what is on show": "Görüneni yazdır",
+  "Print everything": "Her şeyi yazdır",
+  "Also what is hidden or finished": "Gizli ve tamamlanmış olanlar da",
+  "Print the open task": "Açık görevi yazdır",
+  "Fit width": "Genişliğe sığdır",
+  "Show the whole width": "Tüm genişliği göster",
+  "Not taking jobs": "İş kabul etmiyor",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Gönderildi, ancak yazıcı duraklatılmış. Yeniden başlayınca yazdıracak.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Gönderildi, ancak yazıcı çevrimdışı. Geri gelince yazdıracak."
 }
