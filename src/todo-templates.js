@@ -425,5 +425,29 @@
     };
   }
 
-  return Object.freeze({ items, source, build });
+  // Adds a list made from an imported template. Its tasks were already read from the file when it was opened.
+  function buildImported(service, lists, made, { now = new Date() } = {}) {
+    if (!made || !Array.isArray(made.tasks)) throw new Error('This template could not be opened.');
+    const name = String(made.title || 'Imported template').trim().slice(0, 100) || 'Imported template';
+    const taken = new Set(lists.map(list => list.name.toLocaleLowerCase()));
+    let title = name;
+    for (let number = 2; taken.has(title.toLocaleLowerCase()); number += 1) title = `${name} ${number}`;
+    const next = service.addList(lists, title);
+    const listId = next.at(-1).id;
+    return {
+      lists: next,
+      listId,
+      // Each task is a moment later than the one before it, so they keep their order.
+      tasks: made.tasks.map((task, at) => {
+        const options = { now: new Date(now.getTime() + at).toISOString() };
+        const created = service.createTask(
+          { title: task.title, notes: task.notes || '', dueDate: task.dueDate || null, priority: task.priority || 'normal', important: task.important === true, listId },
+          options
+        );
+        return task.completed === true ? service.setCompleted(created, true, options) : created;
+      })
+    };
+  }
+
+  return Object.freeze({ items, source, build, buildImported });
 });

@@ -768,6 +768,19 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
       templates: {
         items: window.BrightdeskTodoTemplates.items,
         open: addReady,
+        own: window.brightdesk.templates && {
+          list: () => window.brightdesk.templates.list(),
+          import: () => window.brightdesk.templates.import(),
+          open: async id => {
+            const made = window.BrightdeskTodoTemplates.buildImported(service(), myLists(), await window.brightdesk.templates.open(id));
+            activeDoc().tasks = [...todoTasks(), ...made.tasks];
+            state.todoView = `list:${made.listId}`;
+            keepLists(made.lists);
+          },
+          preview: id => window.brightdesk.templates.preview(id),
+          remove: id => window.brightdesk.templates.remove(id),
+          findOnline: () => window.brightdesk.templates.findOnline()
+        },
         note: 'The picture shows what opens. Dates are counted from today, and you can change everything.',
         shape: '8 / 5',
         width: 230,
