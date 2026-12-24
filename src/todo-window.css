@@ -105,3 +105,7 @@ html.bd-todo.bd-window .bd-dialog .todo-category-rows input { height: 32px; marg
 html.bd-todo.bd-window .bd-dialog .todo-dot { width: 24px; height: 24px; min-height: 0; padding: 0; background: var(--cat); border: 0; border-radius: 50%; }
 html.bd-todo.bd-window .bd-dialog .todo-cross { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; color: var(--bd-quiet); background: none; border: 0; }
 html.bd-todo .todo-reminder button { display: inline-flex; align-items: center; gap: 5px; }
+
+/* Arabic: words start next to their icon from the right too, and Back points back. */
+html.bd-todo[dir="rtl"] :is(.bd-file-row, .bd-print-box, .bd-print-menu button, .bd-tpl-card) { text-align: right; }
+html.bd-todo[dir="rtl"] .bd-file-rail > button[aria-label]:first-child svg { transform: scaleX(-1); }

@@ -415,7 +415,10 @@ function renderTodoWorkspace() {
   const todoDocument = activeDoc();
   const todoContent = $('todo-wrap').querySelector('.todo-content');
   const fontSelect = $('todo-font-family');
-  if (todoContent) window.BrightdeskDocumentText.paint(todoContent, { ...todoDocument, fontFamily: todoTypography.getTodoFontFamily(todoDocument) }, { font: 'Font', size: 'Font size' });
+  if (todoContent) window.BrightdeskDocumentText.paint(todoContent, { ...todoDocument, fontFamily: todoTypography.getTodoFontFamily(todoDocument) });
+  // The menus in the ribbon show the same font and size, in every language.
+  window.BrightdeskDocumentText.showChoice(document.querySelector('#toolbar select[data-font-menu="font"]'), todoTypography.getTodoFontFamily(todoDocument));
+  window.BrightdeskDocumentText.showChoice(document.querySelector('#toolbar select[data-font-menu="size"]'), todoDocument?.fontSize);
   window.BrightdeskDocumentText.showChoice($('todo-font-size'), todoDocument?.fontSize);
   if (fontSelect) todoTypography.showFont(fontSelect, todoDocument?.fontFamily);
   const view = state.todoView || 'my-day';
