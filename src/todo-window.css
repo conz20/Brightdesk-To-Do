@@ -105,3 +105,6 @@ html.bd-todo.bd-window .bd-dialog .todo-category-rows input { height: 32px; marg
 html.bd-todo.bd-window .bd-dialog .todo-dot { width: 24px; height: 24px; min-height: 0; padding: 0; background: var(--cat); border: 0; border-radius: 50%; }
 html.bd-todo.bd-window .bd-dialog .todo-cross { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; color: var(--bd-quiet); background: none; border: 0; }
 html.bd-todo .todo-reminder button { display: inline-flex; align-items: center; gap: 5px; }
+
+/* Text that has to stay readable in light and dark mode. */
+html.bd-todo :is(input, textarea)::placeholder { color: var(--bd-quiet); opacity: 1; }
