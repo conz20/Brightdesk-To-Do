@@ -840,6 +840,7 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
       bar(toolbar, 'light', 'Suggestions', toggleSuggestions);
       const font = $('todo-font-family');
       if (font) {
+        // The shared font list finds these two by this name, because their labels change with the language.
         frame.choice(toolbar, {
           caption: 'Font',
           width: 150,
@@ -849,7 +850,7 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
             window.BrightdeskTodoTypography.showFont(font, value);
             font.dispatchEvent(new Event('change'));
           }
-        });
+        }).dataset.fontMenu = 'font';
       }
       const size = $('todo-font-size');
       if (size)
@@ -862,7 +863,7 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
             window.BrightdeskDocumentText.showChoice(size, value);
             size.dispatchEvent(new Event('change'));
           }
-        });
+        }).dataset.fontMenu = 'size';
       bar(toolbar, 'email', 'Email tasks', () => void frame.email(false));
       window.BrightdeskDictation.addTool(toolbar, undefined, 'small');
       frame.addAppearanceMenu(toolbar);

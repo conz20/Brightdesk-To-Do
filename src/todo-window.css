@@ -1,4 +1,6 @@
 /* Brightdesk To Do: views, tasks on a drawn garden, and details */
+/* Text that has to stay readable in light and dark mode. */
+html.bd-todo :is(input, textarea)::placeholder { color: var(--bd-quiet); opacity: 1; }
 html.bd-todo :is(.todo-search-label, #todo-status, .todo-heading-actions, #todo-create-form button) { display: none; }
 html.bd-todo .todo-view-name { flex: 1; }
 html.bd-todo .todo-view-count { color: var(--bd-quiet); font-size: 12.5px; font-weight: 400; }
@@ -106,5 +108,6 @@ html.bd-todo.bd-window .bd-dialog .todo-dot { width: 24px; height: 24px; min-hei
 html.bd-todo.bd-window .bd-dialog .todo-cross { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; color: var(--bd-quiet); background: none; border: 0; }
 html.bd-todo .todo-reminder button { display: inline-flex; align-items: center; gap: 5px; }
 
-/* Text that has to stay readable in light and dark mode. */
-html.bd-todo :is(input, textarea)::placeholder { color: var(--bd-quiet); opacity: 1; }
+/* Arabic: words start next to their icon from the right too, and Back points back. */
+html.bd-todo[dir="rtl"] :is(.bd-file-row, .bd-print-box, .bd-print-menu button, .bd-tpl-card) { text-align: right; }
+html.bd-todo[dir="rtl"] .bd-file-rail > button[aria-label]:first-child svg { transform: scaleX(-1); }
