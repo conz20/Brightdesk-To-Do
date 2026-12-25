@@ -748,6 +748,15 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     chipRow.setAttribute('role', 'status');
     $('todo-new-title').addEventListener('input', showUnderstood);
     panel.querySelector('.todo-content').append(chipRow, add);
+    const printing = window.BrightdeskTodoPrint.create({
+      make,
+      title: () => $('todo-view-title').textContent,
+      shown: visible,
+      all: todoTasks,
+      lists: myLists,
+      opened: taskNow,
+      line: task => line(task).replace('[x]', '☑').replace('[ ]', '☐')
+    });
     frame.start({
       id: 'todo',
       layout: 'bar',
@@ -806,20 +815,9 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
       },
       subject: () => $('todo-view-title').textContent,
       emailText: () => visible().map(line).join('\n'),
-      printed: () => [
-        make('h1', { text: $('todo-view-title').textContent }),
-        ...visible().map(task =>
-          make('p', {
-            text: [
-              line(task).replace('[x]', '☑').replace('[ ]', '☐'),
-              ...(task.steps || []).map(step => `     ${step.done ? '☑' : '☐'} ${step.text}`),
-              task.notes
-            ]
-              .filter(Boolean)
-              .join('\n')
-          })
-        )
-      ],
+      scopes: printing.scopes,
+      chooseScope: printing.choose,
+      printed: printing.printed,
       tabs: () => window.BrightdeskProductWindow.tabs,
       currentTab: () => 'home',
       openTab: () => {},
