@@ -43,7 +43,7 @@ The stylesheet is packaged with the desktop product and does not load from GitHu
 
 ## Languages
 
-The To Do window, with its toolbar, menus, panes, pop-up windows and File area, can be shown in 16 languages: English (Australia), Arabic, Chinese (Simplified and Traditional), French, German, Hindi, Indonesian, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Spanish, Turkish and Vietnamese.
+The To Do window, with its toolbar, menus, panes, pop-up windows and File area, can be shown in 34 languages: English (Australia), Amharic, Arabic, Bengali, Chinese (Simplified and Traditional), Czech, Dutch, Filipino, French, German, Greek, Hausa, Hebrew, Hindi, Indonesian, Italian, Japanese, Korean, Malay, Persian, Polish, Portuguese (Brazil), Russian, Spanish, Swahili, Swedish, Tamil, Thai, Turkish, Ukrainian, Urdu, Vietnamese and Yoruba. Arabic, Hebrew, Persian and Urdu are shown right to left.
 
 - The first time it opens, To Do uses the language of the computer when it is one of these, and English otherwise. Another language can be chosen under Help, Languages. It works at once and needs no internet.
 - List names, groups, tasks, steps, notes and categories stay as you typed them, even a list called "Planned" or a task called "Sort".
@@ -53,6 +53,8 @@ The To Do window, with its toolbar, menus, panes, pop-up windows and File area, 
 - Hover tips are translated too, including the longer button tips and the tips inside pop-up windows. A keyboard shortcut in a tip stays as it is, such as (Ctrl+Shift+F).
 - The start page is translated too: every template's name, group, description and list of what is inside. The words inside lists made from a template stay as they are.
 - **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
+- The Print page, the other File pages and the Fonts window are translated too. Names of fonts and of their styles stay as they are.
+- The font list, the size list and the Fonts window now open in every language. Before, they appeared only in English.
 - **Still in English:** the tasks of the ready-made lists, and a few messages of the older shared screens.
 - In Arabic the window runs from right to left.
 - The Home page, with its templates and the start-up setting in Options, is translated too.
