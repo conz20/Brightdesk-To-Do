@@ -1,4 +1,6 @@
 /* Brightdesk To Do: views, tasks on a drawn garden, and details */
+/* Text that has to stay readable in light and dark mode. */
+html.bd-todo :is(input, textarea)::placeholder { color: var(--bd-quiet); opacity: 1; }
 html.bd-todo :is(.todo-search-label, #todo-status, .todo-heading-actions, #todo-create-form button) { display: none; }
 html.bd-todo .todo-view-name { flex: 1; }
 html.bd-todo .todo-view-count { color: var(--bd-quiet); font-size: 12.5px; font-weight: 400; }
