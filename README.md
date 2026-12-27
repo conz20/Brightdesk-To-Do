@@ -114,7 +114,7 @@ The selection is stored as an app-level display preference in the existing local
 - **Backgrounds**: a plain colour, the drawn garden, or a photo of your own for each list. Photos are made smaller and stay on this device.
 - **A number on the taskbar or dock icon** for tasks due today or late, or for My Day, or none. On Linux it shows only on desktops that support it.
 - **Snooze** a reminder for 10 minutes, an hour, this evening, tomorrow morning, next week or a time you choose.
-- Dictate in English into any text box. Speech becomes text on this computer, with no internet, and no sound is kept.
+- Dictate in 19 languages into any text box, and choose the language in the dictation bar. Speech becomes text on this computer, with no internet, and no sound is kept.
 - Use File for New, Info, Save, Print, Share, Export and Options.
 - **Templates with real pictures**: 15 ready-made lists with tasks, steps and dates (among them groceries, packing, housework, moving house, a party, an exam, a work day, a new job, the garden and goals) on the Home and New pages. Search or choose a group, look at a large picture, then press Create. The pictures are taken from Brightdesk To Do itself, in light and dark, so they show what opens. They come with the product and work offline. Some carry words or figures from ArtCraft's open-source WordCraft, under the MIT licence; `THIRD_PARTY_NOTICES.md` has the credit.
 - **Opens on Home, like Word**: the window starts on the Home page, with a blank file, the template pictures and recent work. Back or Esc goes straight to your work, and File > Options > Start up turns this off. `tests/start-on-home.test.js` covers it.
@@ -139,7 +139,7 @@ The selection is stored as an app-level display preference in the existing local
 
 The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in `src/frame/pdfjs/` with its licence. The Print page is the shared one of [Brightdesk-Printing](https://github.com/conz20/Brightdesk-Printing/blob/main/docs/print-page.md), copied into `src/vendor/brightdesk-printing/` and never edited here. On 22 December 2026 real jobs were printed through a Linux print queue and the finished pages were compared with the preview. It has not been tried on Windows or macOS or on a physical printer yet.
 
-`src/frame/` holds the window shared by the Brightdesk products, and `src/todo-window.js` holds the parts that belong to To Do. Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, which `scripts/prepare-speech-model.js` fetches and checks when To Do is packaged; To Do itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
+`src/frame/` holds the window shared by the Brightdesk products, and `src/todo-window.js` holds the parts that belong to To Do. Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, and the multilingual Whisper base model for 18 other languages, which `scripts/prepare-speech-model.js` fetches and checks when To Do is packaged; To Do itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
 
 ## Current first-use workflows
 
