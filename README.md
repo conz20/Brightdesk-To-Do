@@ -276,6 +276,10 @@ The installer includes the Brightdesk Voice engine, which is compiled during the
 
 The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `assets/branding/icons/to-do.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer. The small Brightdesk logo, `assets/branding/mark.svg`, matches the new Brightdesk Office Suite icon: the same four panels on a deep ink tile.
 
+### Text over a background
+
+The heading and date of a list are white and sit on the garden picture, a plain colour or a photo of your own. A soft dark fade behind them keeps them readable on the garden and on any photo. `tests/readable-heading.test.js` checks this for the brightest case.
+
 ### Recent work
 
 The Files page of the Brightdesk Suite lists what was worked on last. For that, `src/recent-work.js` keeps the title and the time of up to 20 changed pieces of work in the folder `Brightdesk Recent Work`, beside this program's own data folder. The work itself is not copied and nothing leaves the computer. Deleted work is taken off the list.
