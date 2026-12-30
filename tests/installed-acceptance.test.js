@@ -13,7 +13,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const { standInInternet } = require('../scripts/verify-offline-work.js');
-const { findWords, marker } = require('../scripts/verify-installed-acceptance.js');
+const { findWords, linuxStartEntry, marker } = require('../scripts/verify-installed-acceptance.js');
 const { understand } = require('../src/todo-dates.js');
 const { createBackgroundReminders } = require('../src/background-reminders.js');
 
@@ -108,4 +108,36 @@ test('a reminder file stopped half way is ignored, and a damaged one is rebuilt 
   assert.equal(second.isOn(), false);
   second.keep([item]);
   assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')).items, [item]);
+});
+
+// The check looks for the sign-in entry where an installed To Do on Linux writes it, and makes sure turning reminders
+// off takes it away again, so the test computer is left as it was.
+test('the sign-in entry the check looks for is the one an installed To Do writes on Linux, and turning off removes it', t => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-start-entry-'));
+  const before = process.env.XDG_CONFIG_HOME;
+  process.env.XDG_CONFIG_HOME = path.join(folder, 'config');
+  t.after(() => {
+    if (before === undefined) delete process.env.XDG_CONFIG_HOME;
+    else process.env.XDG_CONFIG_HOME = before;
+    fs.rmSync(folder, { recursive: true, force: true });
+  });
+  const entry = linuxStartEntry();
+  assert.equal(entry, path.join(folder, 'config', 'autostart', 'org.brightdesk.todo.desktop'));
+  const electron = {
+    // Electron's appData on Linux is XDG_CONFIG_HOME.
+    app: { getPath: name => (name === 'appData' ? process.env.XDG_CONFIG_HOME : path.join(folder, 'profile')), isPackaged: true },
+    Menu: { buildFromTemplate: () => ({}) },
+    Notification: { isSupported: () => false },
+    Tray: class {
+      setToolTip() {}
+      setContextMenu() {}
+      on() {}
+      destroy() {}
+    }
+  };
+  const kept = createBackgroundReminders({ electron, platform: 'linux', program: '/opt/Brightdesk To Do/to-do', icon: 'icon.png', hasWindow: () => false, openWindow: () => {} });
+  kept.turn(true);
+  assert.match(fs.readFileSync(entry, 'utf8'), /--background/);
+  kept.turn(false);
+  assert.equal(fs.existsSync(entry), false);
 });

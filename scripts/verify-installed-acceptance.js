@@ -7,7 +7,9 @@
 //
 // Cases (see docs/architecture/OFFLINE_FIRST_TEST_EXECUTION_MATRIX.md in Brightdesk-suite):
 //   OF-003 a list and tasks, due dates (typed in words and picked), priorities, steps, notes, importance, My Day,
-//          completing, deleting, sorting, local search, and a reminder shown by the open window without a server
+//          completing, deleting, sorting, local search, and a reminder shown by the open window without a server;
+//          with "Also remind me when To Do is closed" on, a reminder comes after the window is closed, and opening
+//          To Do again from its shortcut shows the window, which knows the reminder was shown
 //   OF-004 a local file attached through the real "Add files" field, and the CSV export made locally
 //   OF-005 a reminder file stopped half way is ignored, and a damaged one is rebuilt from the tasks
 //   OF-007 the update check and an optional font download fail cleanly while work carries on and saves
@@ -88,11 +90,44 @@ async function openProduct(program, profile, internet) {
     );
   }
   first.close();
+  const page = await openWindow(port);
+  return { child, page };
+}
+
+// Waits for To Do's work window in the program reached on this port, and leaves its Home page.
+async function openWindow(port) {
   const page = await Page.open(port, /index\.html/i);
+  page.port = port;
   await until('Brightdesk To Do to finish opening', () => page.run("() => document.readyState === 'complete' && !!document.getElementById('todo-new-title') && window.BrightdeskFrame?.isStarted() === true && typeof todoTasks === 'function'"), 60);
   await pause(1500);
   await leaveHome(page);
-  return { child, page };
+  return page;
+}
+
+// The windows the program on this port has open.
+const openWindows = async port => (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).filter(item => item.type === 'page');
+
+// Where a Linux desktop looks for programs to start when a person signs in (Electron's appData folder).
+const linuxStartEntry = () => path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'autostart', 'org.brightdesk.todo.desktop');
+
+// Ticks or clears "Also remind me when To Do is closed" in the open details, as a click does, and waits for the file.
+async function remindWhileClosed(page, file, on) {
+  await until('the "Also remind me when To Do is closed" box', () =>
+    page.run(`on => {
+      const box = document.querySelector('.todo-details .todo-while-closed input');
+      if (!box || box.disabled || !box.getClientRects().length) return false;
+      if (box.checked !== on) box.click();
+      return true;
+    }`, on)
+  );
+  return until(`reminders while closed to be ${on ? 'on' : 'off'} in the reminder file`, () => {
+    try {
+      const list = readReminders(file);
+      return list.on === on && list;
+    } catch {
+      return false;
+    }
+  }, 15);
 }
 
 const trace = what => process.env.BRIGHTDESK_ACCEPT_TRACE === '1' && console.log(`  ... ${what}`);
@@ -203,7 +238,8 @@ async function main() {
     typedWhileFailing: `Typed while offline ${M}`,
     legacy: `Legacy task ${M}-legacy`,
     afterMove: `After the move ${M}`,
-    attachment: `Attachment words ${M}-file`
+    attachment: `Attachment words ${M}-file`,
+    whileClosed: `Call the plumber ${M}`
   };
   const work = fs.mkdtempSync(path.join(os.tmpdir(), `brightdesk-accept-${M}-`));
   const profile = path.join(work, 'customer');
@@ -223,7 +259,7 @@ async function main() {
   report.notRun = [
     { id: 'OF-004 export file', reason: "Writing the CSV file needs the system's Save window; the CSV words were checked, the file was not written." },
     { id: 'OF-004 template import', reason: "Importing a template file needs the system's Open window." },
-    { id: 'OF-003 reminders while closed', reason: 'Turning this on makes To Do start with the computer and stay in the notification area, which would change the test computer; only reminders in the open window and the reminder file were checked.' },
+    { id: 'OF-003 reminder notification', reason: 'The system notification itself is not read by this check; it sees To Do move a due reminder to "shown" while no window is open, and the window that opens next take it as shown.' },
     { id: 'OF-003 dictation words', reason: 'The test computers have no microphone; the speech model was run on generated sound, so speech recognition itself was not verified.' },
     { id: 'OF-007 language-resource download', reason: 'Brightdesk To Do offers no online language-resource download; its language packs are bundled and no dictionary pack has been released.' },
     { id: 'OF-012 interrupted migration', reason: 'The earlier storage key is only read and the current key is written by the next save; there is no separate migration write to interrupt.' }
@@ -348,7 +384,60 @@ async function main() {
         }
       }, 15);
       if (internet.asked.length !== asked) throw new Error(`Reminders asked the internet for: ${JSON.stringify(internet.asked.slice(asked))}`);
-      return `the window showed the reminder for "${words.plants}" this minute and it was dismissed; the later reminder (${laterReminder}) was written to reminders.json in the profile (${file.items.length} kept); no request was made. Reminders while To Do is closed were not turned on (see notRun).`;
+      return `the window showed the reminder for "${words.plants}" this minute and it was dismissed; the later reminder (${laterReminder}) was written to reminders.json in the profile (${file.items.length} kept); no request was made. Reminders while To Do is closed are the next case.`;
+    });
+
+    await cases.check('OF-003 reminders while closed', 'With "Also remind me when To Do is closed" on, a reminder comes after the window is closed; opening To Do again shows the window', async () => {
+      const asked = internet.asked.length;
+      const startEntry = linuxStartEntry();
+      const hadEntry = fs.existsSync(startEntry);
+      await showView(page, 'tasks');
+      await addTask(page, words.whileClosed);
+      await openTask(page, words.whileClosed);
+      const turnedOn = await remindWhileClosed(page, reminderFile, true);
+      const entryWhileOn = process.platform === 'linux' && fs.existsSync(startEntry);
+      try {
+        // Two minutes from now, so the open window does not show it first.
+        const due = await page.run(LOCAL_MINUTE, 2);
+        await setDetail(page, 'Remind me', due);
+        const task = await until('the reminder to be kept for when the window is closed', async () => {
+          const item = await taskNamed(page, words.whileClosed);
+          return item?.remindAt === due && readReminders(reminderFile).items.some(entry => entry.id === item.id && entry.remindAt === due) && item;
+        }, 15);
+        await until('everything to be kept before closing', async () => (await kept(page)).includes(words.whileClosed), 15);
+
+        // The window is closed, as a person closes it. To Do stays running for its reminders, with no window.
+        const port = page.port;
+        await page.run('() => { setTimeout(() => window.close(), 50); return true; }');
+        page.close();
+        await until('the window to close', async () => {
+          if (child.exitCode !== null || child.signalCode !== null) throw new Error('To Do stopped when its window was closed, although reminders while closed were on.');
+          return (await openWindows(port)).length === 0;
+        }, 20);
+        const closedAt = Date.now();
+        const shown = await until('the reminder while the window is closed', async () => {
+          if (child.exitCode !== null || child.signalCode !== null) throw new Error('To Do stopped when its window was closed, although reminders while closed were on.');
+          if ((await openWindows(port)).length) throw new Error('A window opened before the reminder was due.');
+          const list = readReminders(reminderFile);
+          return list.shown.some(entry => entry.id === task.id && entry.remindAt === due) && !list.items.some(entry => entry.id === task.id) && list;
+        }, 200);
+        const waited = Math.round((Date.now() - closedAt) / 1000);
+        if (!shown.items.some(entry => entry.remindAt === laterReminder)) throw new Error('The later reminder was lost when this one was shown.');
+
+        // Opened again from its shortcut: the second copy hands over to the running one, which shows the window.
+        const again = start(program, profile, await freePort(), internet.port);
+        const ended = await until('the second copy to hand over and end', () => (again.exitCode !== null || again.signalCode !== null) && { code: again.exitCode, signal: again.signalCode }, 30);
+        page = await openWindow(port);
+        const marked = await until('the window to know the reminder was shown', async () => (await taskNamed(page, words.whileClosed))?.reminded === true, 20);
+        if (!marked) throw new Error('The reopened window did not take the reminder as shown.');
+        if (readReminders(reminderFile).shown.length) throw new Error('The shown reminders were not handed to the window.');
+        if (internet.asked.length !== asked) throw new Error(`Reminders asked the internet for: ${JSON.stringify(internet.asked.slice(asked))}`);
+        return `"Also remind me when To Do is closed" was ticked (reminders.json on: ${turnedOn.on}${process.platform === 'linux' ? `; sign-in entry ${entryWhileOn ? 'written' : 'not written, as in a copy that is not installed'}` : ''}); a reminder for "${words.whileClosed}" at ${due} was kept; the window was closed and To Do went on running with no window; ${waited} s later To Do's own check moved the reminder to "shown" without any network request; the later reminder (${laterReminder}) stayed. Opening To Do again handed over to the running copy (the second copy ended with ${JSON.stringify(ended)}), the window opened and marked the task as reminded.`;
+      } finally {
+        // The test computer is left as it was: reminders while closed off again, and no sign-in entry.
+        await openTask(page, words.whileClosed).then(() => remindWhileClosed(page, reminderFile, false)).catch(error => console.warn(`Reminders while closed could not be turned off: ${error.message}`));
+        if (process.platform === 'linux' && !hadEntry && fs.existsSync(startEntry)) throw new Error(`Turning reminders off left the sign-in entry ${startEntry}.`);
+      }
     });
 
     await cases.check('OF-003/OF-011 dictation', 'Dictation with the bundled speech model and no internet', async () => {
@@ -615,7 +704,7 @@ async function main() {
   console.log(`No offline acceptance case failed on ${label} (${report.platform}).${open.length ? ` Not passed and recorded as such: ${open.join(', ')}.` : ''}`);
 }
 
-module.exports = { findWords, marker, openProduct };
+module.exports = { linuxStartEntry, findWords, marker, openProduct };
 
 if (require.main === module)
   main().then(
