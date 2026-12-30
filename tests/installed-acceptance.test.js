@@ -205,3 +205,86 @@ test("putting the Save window back without having answered it changes nothing", 
   assert.equal(main.run(restoreSaveWindows), false);
   assert.equal(main.defaultSession.listenerCount("will-download"), 0);
 });
+// The Open window is answered the same way, inside the main process, with the files the check chose.
+const {
+  answerOpenWindows,
+  restoreOpenWindows,
+} = require("../scripts/verify-installed-acceptance.js");
+
+function freshMainWithOpenWindow() {
+  const calls = [];
+  const own = async (...given) => {
+    calls.push(given);
+    return { canceled: true, filePaths: [] };
+  };
+  const electron = { dialog: { showOpenDialog: own } };
+  const context = vm.createContext({});
+  const run = (helper, value) =>
+    vm.runInContext(`(${helper})`, context)(electron, value);
+  return {
+    electron,
+    own,
+    calls,
+    run,
+    asked: () =>
+      plain(vm.runInContext("globalThis.brightdeskTestOpen.asked", context)),
+  };
+}
+
+test("the Open window is answered with the chosen file, and what To Do asked for is noted", async () => {
+  const main = freshMainWithOpenWindow();
+  assert.equal(
+    main.run(answerOpenWindows, { open: ["/work/Template.xlsx"] }),
+    true,
+  );
+  const answer = await main.electron.dialog.showOpenDialog(
+    { id: 1 },
+    {
+      title: "Import a template",
+      properties: ["openFile"],
+      filters: [{ name: "Templates", extensions: ["xlsx", "xltx"] }],
+    },
+  );
+  assert.deepEqual(plain(answer), {
+    canceled: false,
+    filePaths: ["/work/Template.xlsx"],
+  });
+  assert.deepEqual(main.asked(), [
+    {
+      title: "Import a template",
+      extensions: ["xlsx", "xltx"],
+      answered: "/work/Template.xlsx",
+    },
+  ]);
+  assert.equal(main.calls.length, 0, "the real Open window never opened");
+});
+
+test("an Open window nobody expected is cancelled, also when it is asked for without a parent window", async () => {
+  const main = freshMainWithOpenWindow();
+  main.run(answerOpenWindows, { open: ["/work/first.xlsx"] });
+  await main.electron.dialog.showOpenDialog({ title: "First" });
+  const second = await main.electron.dialog.showOpenDialog({ title: "Second" });
+  assert.deepEqual(plain(second), { canceled: true, filePaths: [] });
+  assert.deepEqual(
+    main.asked().map((item) => [item.title, item.answered]),
+    [
+      ["First", "/work/first.xlsx"],
+      ["Second", null],
+    ],
+  );
+});
+
+test("the program's own Open window comes back afterwards, and putting it back without answering changes nothing", () => {
+  const main = freshMainWithOpenWindow();
+  assert.equal(main.run(restoreOpenWindows), false);
+  assert.equal(main.electron.dialog.showOpenDialog, main.own);
+  main.run(answerOpenWindows, { open: [] });
+  main.run(answerOpenWindows, { open: [] });
+  assert.notEqual(main.electron.dialog.showOpenDialog, main.own);
+  assert.equal(main.run(restoreOpenWindows), true);
+  assert.equal(
+    main.electron.dialog.showOpenDialog,
+    main.own,
+    "answering twice still restores the real one",
+  );
+});

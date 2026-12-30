@@ -9,7 +9,8 @@
 //   OF-003 a list and tasks, due dates (typed in words and picked), priorities, steps, notes, importance, My Day,
 //          completing, deleting, sorting, local search, and a reminder shown by the open window without a server
 //   OF-004 a local file attached through the real "Add files" field, and the CSV export made locally; the CSV
-//          saved through Share > Save tasks as CSV and the system's Save window, and read back from disk
+//          saved through Share > Save tasks as CSV and the system's Save window, and read back from disk; an Excel
+//          template imported through File > New > Import a template and the system's Open window
 //   OF-005 a reminder file stopped half way is ignored, and a damaged one is rebuilt from the tasks
 //   OF-007 the update check and an optional font download fail cleanly while work carries on and saves
 //   OF-008 after reconnecting, the optional action works again and nothing is repeated by itself
@@ -53,6 +54,30 @@ function answerSaveWindows(electron, chosen) {
     });
   };
   downloads.on('will-download', store.listener);
+  return true;
+}
+
+// Answers the system's Open window inside the program's main process with the files this check chose, in order;
+// any other Open window is cancelled. Every window asked for is noted, so the check sees which windows To Do opened.
+function answerOpenWindows(electron, chosen) {
+  const { dialog } = electron;
+  const store = (globalThis.brightdeskTestOpen ||= { own: dialog.showOpenDialog });
+  store.asked = [];
+  const queue = [...(chosen?.open || [])];
+  dialog.showOpenDialog = async (...given) => {
+    const options = given.length > 1 ? given[given.length - 1] || {} : given[0] || {};
+    const file = queue.shift() || null;
+    store.asked.push({ title: String(options.title || ''), extensions: (options.filters || []).flatMap(filter => filter.extensions || []), answered: file });
+    return file ? { canceled: false, filePaths: [file] } : { canceled: true, filePaths: [] };
+  };
+  return true;
+}
+
+// Puts the program's own Open window back.
+function restoreOpenWindows(electron) {
+  const store = globalThis.brightdeskTestOpen;
+  if (!store) return false;
+  electron.dialog.showOpenDialog = store.own;
   return true;
 }
 
@@ -265,7 +290,6 @@ async function main() {
   let laterReminder;
   const report = { product: 'Brightdesk To Do', label, program, platform: `${os.type()} ${os.release()} ${os.version?.() || ''} (${process.platform} ${process.arch})`, commit: process.env.GITHUB_SHA || null, startedAt: new Date().toISOString() };
   report.notRun = [
-    { id: 'OF-004 template import', reason: "Importing a template file needs the system's Open window." },
     { id: 'OF-003 reminders while closed', reason: 'Turning this on makes To Do start with the computer and stay in the notification area, which would change the test computer; only reminders in the open window and the reminder file were checked.' },
     { id: 'OF-003 dictation words', reason: 'The test computers have no microphone; the speech model was run on generated sound, so speech recognition itself was not verified.' },
     { id: 'OF-007 language-resource download', reason: 'Brightdesk To Do offers no online language-resource download; its language packs are bundled and no dictionary pack has been released.' },
@@ -465,6 +489,48 @@ async function main() {
       } finally {
         await main.run(inMain(restoreSaveWindows)).catch(() => {});
         main.close();
+      }
+    });
+
+    await cases.check('OF-004 template import', 'Import an Excel template through File > New > Import a template and the system\u2019s Open window', async () => {
+      let main;
+      try {
+        main = await Page.open(page.mainPort, /./, 'node');
+      } catch (error) {
+        return { notRun: `The program's main process could not be reached with --inspect (${error.message}), so the system's Open window could not be answered.` };
+      }
+      // An Excel template made here, the kind a customer downloads from a template website.
+      const ExcelJS = require('exceljs');
+      const name = `Template ${M}`;
+      const file = path.join(work, `${name}.xlsx`);
+      const book = new ExcelJS.Workbook();
+      book.addWorksheet('Jobs').addRows([[`Checklist ${M}`], [], ['Task', 'Due date', 'Important'], [`Template task ${M}`, '2027-02-01', 'Yes']]);
+      await book.xlsx.writeFile(file);
+      const before = await page.run('() => window.brightdesk.templates.list()');
+      try {
+        await main.run(inMain(answerOpenWindows), { open: [file] });
+        await page.click('File');
+        await until('the New page', () => page.run(`() => {
+          const button = document.querySelector('button[data-page="new"]');
+          if (!button) return false;
+          button.click();
+          return button.getAttribute('aria-current') === 'page';
+        }`), 15);
+        await page.click('Import a template\u2026');
+        const asked = await until("the system's Open window", async () => {
+          const list = await main.run('() => globalThis.brightdeskTestOpen.asked');
+          return list.length && list;
+        }, 20);
+        const listed = await until('the imported template', async () => (await page.run('() => window.brightdesk.templates.list()')).find(item => !before.some(old => old.id === item.id)), 30);
+        const status = await until('the import message', () => page.run("() => document.querySelector('.bd-tpl-own [role=\"status\"]')?.textContent || ''"), 10);
+        if (!/Template imported/.test(status)) throw new Error(`The File page said "${status}".`);
+        const card = await until('the template card', () => page.run("id => !!document.querySelector('[data-own-template=\"' + id + '\"]')", listed.id), 10);
+        if (asked.length !== 1 || !asked[0].extensions.some(type => /^xl/.test(type))) throw new Error(`To Do asked for these Open windows: ${JSON.stringify(asked)}`);
+        return `in the installed program, File > New > Import a template\u2026 opened the system's Open window ("${asked[0].title}", file types: ${asked[0].extensions.join(', ')}); the test answered it with "${path.basename(file)}", made here with an Excel writer, and To Do's own import checks kept it as "${listed.name}", said "${status}" and showed it${card ? '' : ' (no card)'} under Your templates. The window was answered inside the program's main process, reached with --inspect, because an unattended test cannot click it.`;
+      } finally {
+        await main.run(inMain(restoreOpenWindows)).catch(() => {});
+        main.close();
+        await page.press('Escape').catch(() => {});
       }
     });
 
@@ -688,7 +754,7 @@ async function main() {
   console.log(`No offline acceptance case failed on ${label} (${report.platform}).${open.length ? ` Not passed and recorded as such: ${open.join(', ')}.` : ''}`);
 }
 
-module.exports = { findWords, marker, openProduct, answerSaveWindows, restoreSaveWindows };
+module.exports = { findWords, marker, openProduct, answerSaveWindows, restoreSaveWindows, answerOpenWindows, restoreOpenWindows };
 
 if (require.main === module)
   main().then(
