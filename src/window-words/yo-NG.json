@@ -715,5 +715,13 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Èyí máa ṣe ju sẹ́ẹ̀lì 250,000 lọ.",
   "This file has more than 256 sheets.": "Fáìlì yìí ní ju ìwé 256 lọ.",
   "This file could not be imported.": "A kò lè kó fáìlì yìí wọlé.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Àwọn fọ́ǹtì ọ̀fẹ́ fún {name} wà nínú àkójọ fọ́ǹtì, fún àpẹẹrẹ {name2}. A máa ń ṣe ìgbàsílẹ̀ fọ́ǹtì nígbà tí o bá yàn án nìkan."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Àwọn fọ́ǹtì ọ̀fẹ́ fún {name} wà nínú àkójọ fọ́ǹtì, fún àpẹẹrẹ {name2}. A máa ń ṣe ìgbàsílẹ̀ fọ́ǹtì nígbà tí o bá yàn án nìkan.",
+  "Remove from My Day": "Yọ kúrò nínú Ọjọ́ Mi",
+  "Remove importance": "Yọ pàtàkì kúrò",
+  "Mark as completed": "Sàmì sí bí èyí tí a ti parí",
+  "Mark as not completed": "Sàmì sí bí èyí tí a kò tíì parí",
+  "Due today": "Àkókò rẹ̀ jẹ́ òní",
+  "Due tomorrow": "Àkókò rẹ̀ jẹ́ ọ̀la",
+  "Remove due date": "Yọ ọjọ́ àkókò kúrò",
+  "Move task to…": "Gbé iṣẹ́ lọ sí…"
 }

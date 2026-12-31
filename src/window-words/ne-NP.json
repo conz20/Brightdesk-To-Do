@@ -715,5 +715,13 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "यसले 250,000 भन्दा बढी सेल बनाउनेछ।",
   "This file has more than 256 sheets.": "यो फाइलमा 256 भन्दा बढी पाना छन्।",
   "This file could not be imported.": "यो फाइल आयात गर्न सकिएन।",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} का लागि निःशुल्क फन्टहरू फन्ट सूचीमा छन्, उदाहरणका लागि {name2}। फन्ट तपाईंले छानेपछि मात्र डाउनलोड हुन्छ।"
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} का लागि निःशुल्क फन्टहरू फन्ट सूचीमा छन्, उदाहरणका लागि {name2}। फन्ट तपाईंले छानेपछि मात्र डाउनलोड हुन्छ।",
+  "Remove from My Day": "मेरो दिनबाट हटाउनुहोस्",
+  "Remove importance": "महत्त्व हटाउनुहोस्",
+  "Mark as completed": "पूरा भएको चिन्ह लगाउनुहोस्",
+  "Mark as not completed": "पूरा नभएको चिन्ह लगाउनुहोस्",
+  "Due today": "आज म्याद",
+  "Due tomorrow": "भोलि म्याद",
+  "Remove due date": "म्याद मिति हटाउनुहोस्",
+  "Move task to…": "कार्य यहाँ सार्नुहोस्…"
 }

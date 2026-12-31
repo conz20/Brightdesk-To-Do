@@ -715,5 +715,13 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Isso criaria mais de 250.000 células.",
   "This file has more than 256 sheets.": "Este arquivo tem mais de 256 planilhas.",
   "This file could not be imported.": "Não foi possível importar este arquivo.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Há fontes gratuitas para {name} na lista de fontes, por exemplo {name2}. Uma fonte só é baixada quando você a escolhe."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Há fontes gratuitas para {name} na lista de fontes, por exemplo {name2}. Uma fonte só é baixada quando você a escolhe.",
+  "Remove from My Day": "Remover de Meu Dia",
+  "Remove importance": "Remover importância",
+  "Mark as completed": "Marcar como concluída",
+  "Mark as not completed": "Marcar como não concluída",
+  "Due today": "Vence hoje",
+  "Due tomorrow": "Vence amanhã",
+  "Remove due date": "Remover data de conclusão",
+  "Move task to…": "Mover tarefa para…"
 }

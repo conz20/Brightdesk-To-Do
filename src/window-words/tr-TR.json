@@ -715,5 +715,13 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Bu, 250.000’den fazla hücre oluşturur.",
   "This file has more than 256 sheets.": "Bu dosyada 256’dan fazla sayfa var.",
   "This file could not be imported.": "Bu dosya içe aktarılamadı.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} için ücretsiz yazı tipleri yazı tipi listesinde bulunur, örneğin {name2}. Yazı tipi yalnızca siz seçtiğinizde indirilir."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} için ücretsiz yazı tipleri yazı tipi listesinde bulunur, örneğin {name2}. Yazı tipi yalnızca siz seçtiğinizde indirilir.",
+  "Remove from My Day": "Günüm'den kaldır",
+  "Remove importance": "Önemi kaldır",
+  "Mark as completed": "Tamamlandı olarak işaretle",
+  "Mark as not completed": "Tamamlanmadı olarak işaretle",
+  "Due today": "Bugün son gün",
+  "Due tomorrow": "Yarın son gün",
+  "Remove due date": "Son tarihi kaldır",
+  "Move task to…": "Görevi şuraya taşı…"
 }

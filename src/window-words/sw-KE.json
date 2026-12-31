@@ -715,5 +715,13 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Hii ingetengeneza visanduku zaidi ya 250,000.",
   "This file has more than 256 sheets.": "Faili hii ina laha zaidi ya 256.",
   "This file could not be imported.": "Faili hii haikuweza kuingizwa.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Fonti za bure za {name} ziko kwenye orodha ya fonti, kwa mfano {name2}. Fonti hupakuliwa tu unapoichagua."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Fonti za bure za {name} ziko kwenye orodha ya fonti, kwa mfano {name2}. Fonti hupakuliwa tu unapoichagua.",
+  "Remove from My Day": "Ondoa kwenye Siku Yangu",
+  "Remove importance": "Ondoa umuhimu",
+  "Mark as completed": "Weka alama kuwa imekamilika",
+  "Mark as not completed": "Weka alama kuwa haijakamilika",
+  "Due today": "Inatakiwa leo",
+  "Due tomorrow": "Inatakiwa kesho",
+  "Remove due date": "Ondoa tarehe ya mwisho",
+  "Move task to…": "Hamisha kazi hadi…"
 }

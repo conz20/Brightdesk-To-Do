@@ -715,5 +715,13 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "셀이 250,000개를 넘게 됩니다.",
   "This file has more than 256 sheets.": "이 파일에는 시트가 256개보다 많습니다.",
   "This file could not be imported.": "이 파일을 가져올 수 없습니다.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name}용 무료 글꼴은 글꼴 목록에 있습니다(예: {name2}). 글꼴은 선택할 때만 다운로드됩니다."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name}용 무료 글꼴은 글꼴 목록에 있습니다(예: {name2}). 글꼴은 선택할 때만 다운로드됩니다.",
+  "Remove from My Day": "오늘 할 일에서 제거",
+  "Remove importance": "중요 표시 제거",
+  "Mark as completed": "완료됨으로 표시",
+  "Mark as not completed": "완료되지 않음으로 표시",
+  "Due today": "오늘까지",
+  "Due tomorrow": "내일까지",
+  "Remove due date": "기한 제거",
+  "Move task to…": "작업 이동…"
 }

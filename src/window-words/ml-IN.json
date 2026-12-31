@@ -715,5 +715,13 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "ഇത് 250,000-ൽ കൂടുതൽ സെല്ലുകൾ ഉണ്ടാക്കും.",
   "This file has more than 256 sheets.": "ഈ ഫയലിൽ 256-ൽ കൂടുതൽ ഷീറ്റുകളുണ്ട്.",
   "This file could not be imported.": "ഈ ഫയൽ ഇമ്പോർട്ട് ചെയ്യാനായില്ല.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} എന്നതിനുള്ള സൗജന്യ ഫോണ്ടുകൾ ഫോണ്ട് പട്ടികയിലുണ്ട്, ഉദാഹരണത്തിന് {name2}. നിങ്ങൾ തിരഞ്ഞെടുക്കുമ്പോൾ മാത്രമേ ഫോണ്ട് ഡൗൺലോഡ് ചെയ്യൂ."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} എന്നതിനുള്ള സൗജന്യ ഫോണ്ടുകൾ ഫോണ്ട് പട്ടികയിലുണ്ട്, ഉദാഹരണത്തിന് {name2}. നിങ്ങൾ തിരഞ്ഞെടുക്കുമ്പോൾ മാത്രമേ ഫോണ്ട് ഡൗൺലോഡ് ചെയ്യൂ.",
+  "Remove from My Day": "എന്റെ ദിവസത്തിൽ നിന്ന് നീക്കുക",
+  "Remove importance": "പ്രാധാന്യം നീക്കുക",
+  "Mark as completed": "പൂർത്തിയായതായി അടയാളപ്പെടുത്തുക",
+  "Mark as not completed": "പൂർത്തിയായിട്ടില്ലെന്ന് അടയാളപ്പെടുത്തുക",
+  "Due today": "ഇന്ന് അവസാന തീയതി",
+  "Due tomorrow": "നാളെ അവസാന തീയതി",
+  "Remove due date": "അവസാന തീയതി നീക്കുക",
+  "Move task to…": "ടാസ്ക് ഇങ്ങോട്ട് നീക്കുക…"
 }

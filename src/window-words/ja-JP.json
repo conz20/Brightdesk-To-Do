@@ -715,5 +715,13 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "250,000 セルを超えてしまいます。",
   "This file has more than 256 sheets.": "このファイルには 256 枚を超えるシートがあります。",
   "This file could not be imported.": "このファイルはインポートできませんでした。",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} 用の無料フォントはフォント一覧にあります（例: {name2}）。フォントは選んだときだけダウンロードされます。"
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} 用の無料フォントはフォント一覧にあります（例: {name2}）。フォントは選んだときだけダウンロードされます。",
+  "Remove from My Day": "今日の予定から削除",
+  "Remove importance": "重要の解除",
+  "Mark as completed": "完了済みにする",
+  "Mark as not completed": "未完了にする",
+  "Due today": "今日が期限",
+  "Due tomorrow": "明日が期限",
+  "Remove due date": "期限の削除",
+  "Move task to…": "タスクの移動先…"
 }

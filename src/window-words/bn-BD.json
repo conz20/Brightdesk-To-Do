@@ -715,5 +715,13 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "এতে 250,000টির বেশি সেল হবে।",
   "This file has more than 256 sheets.": "এই ফাইলে 256টির বেশি শিট আছে।",
   "This file could not be imported.": "এই ফাইলটি ইমপোর্ট করা যায়নি।",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name}-এর জন্য বিনামূল্যের ফন্ট ফন্ট তালিকায় আছে, যেমন {name2}। আপনি বেছে নিলেই কেবল ফন্ট ডাউনলোড হয়।"
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name}-এর জন্য বিনামূল্যের ফন্ট ফন্ট তালিকায় আছে, যেমন {name2}। আপনি বেছে নিলেই কেবল ফন্ট ডাউনলোড হয়।",
+  "Remove from My Day": "আমার দিন থেকে সরান",
+  "Remove importance": "গুরুত্বপূর্ণ চিহ্ন সরান",
+  "Mark as completed": "সম্পন্ন হিসেবে চিহ্নিত করুন",
+  "Mark as not completed": "অসম্পন্ন হিসেবে চিহ্নিত করুন",
+  "Due today": "আজ নির্ধারিত",
+  "Due tomorrow": "আগামীকাল নির্ধারিত",
+  "Remove due date": "নির্ধারিত তারিখ সরান",
+  "Move task to…": "কাজ সরান…"
 }
