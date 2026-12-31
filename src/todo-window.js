@@ -636,8 +636,7 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     document.querySelectorAll('.todo-task-card').forEach(card => card.classList.toggle('is-chosen', pane.isOpen('task') && card.dataset.taskId === chosen));
   }
 
-  function arrangeNotes(card) {
-    const task = todoTasks().find(item => item.id === card.dataset.taskId);
+  function arrangeNotes(card, task) {
     const words = [];
     if (task.steps?.length) words.push(`${task.steps.filter(step => step.done).length} of ${task.steps.length}`);
     if (task.files?.length) words.push(`${task.files.length} ${task.files.length === 1 ? 'file' : 'files'}`);
@@ -674,12 +673,12 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     });
     if (state.todoView === 'my-day')
       $('todo-view-description').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+    // Found once for the whole list: looking for each task again is slow in a long one.
+    const tasks = new Map(todoTasks().map(task => [task.id, task]));
     document.querySelectorAll('.todo-task-card').forEach(card => {
-      arrangeNotes(card);
-      parts.arrangeCard(
-        card,
-        todoTasks().find(item => item.id === card.dataset.taskId)
-      );
+      const task = tasks.get(card.dataset.taskId);
+      arrangeNotes(card, task);
+      parts.arrangeCard(card, task);
       card.addEventListener('click', event => {
         if (event.target.closest('button, input, form')) return;
         if (!parts.choose(event, card.dataset.taskId) && event.target.closest('.todo-task-text')) openTask(card.dataset.taskId);
