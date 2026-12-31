@@ -210,6 +210,56 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
     ]);
   }
 
+  // The right-click menu of a task, with the quick changes of its details pane.
+  const dayAfter = () => {
+    const date = new Date();
+    date.setDate(date.getDate() + 1);
+    return date.toLocaleDateString('en-CA');
+  };
+  function openTaskMenu(event, id) {
+    event.preventDefault();
+    const task = todoTasks().find(item => item.id === id);
+    if (!task) return null;
+    const point = { getBoundingClientRect: () => ({ left: event.clientX, bottom: event.clientY }) };
+    const set = patch => {
+      try {
+        replaceTodoTask(task.id, patch);
+      } catch (error) {
+        frame.showMessage(error.message);
+      }
+    };
+    const moveChoices = () =>
+      [{ id: null, name: 'Tasks', own: false }, ...myLists().map(list => ({ id: list.id, name: list.name, own: true }))]
+        .filter(place => place.id !== (task.listId || null))
+        .map(place => ({ caption: place.name, own: place.own, pick: () => set({ listId: place.id }) }));
+    return frame.menu(point, task.title, [
+      { caption: task.myDay ? 'Remove from My Day' : 'Add to My Day', pick: () => set({ myDay: !task.myDay }) },
+      { caption: task.important ? 'Remove importance' : 'Mark as important', pick: () => set({ important: !task.important }) },
+      {
+        caption: task.completed ? 'Mark as not completed' : 'Mark as completed',
+        pick: () => {
+          activeDoc().tasks = service().completeInList(todoTasks(), task.id, !task.completed);
+          saveTodoTasks();
+          renderTodoWorkspace();
+        }
+      },
+      { caption: 'Due today', current: task.dueDate === today(), pick: () => set({ dueDate: today() }) },
+      { caption: 'Due tomorrow', current: task.dueDate === dayAfter(), pick: () => set({ dueDate: dayAfter() }) },
+      ...(task.dueDate ? [{ caption: 'Remove due date', pick: () => set({ dueDate: '' }) }] : []),
+      ...(myLists().length ? [{ caption: 'Move task to…', pick: () => frame.menu(point, 'Move task to…', moveChoices()) }] : []),
+      {
+        caption: 'Delete task',
+        pick: () => {
+          if (!window.confirm(`Delete “${task.title}”?`)) return;
+          activeDoc().tasks = service().deleteTask(todoTasks(), task.id);
+          if (chosen === task.id) pane.hide();
+          saveTodoTasks();
+          renderTodoWorkspace();
+        }
+      }
+    ], 'todo-task-menu');
+  }
+
   function showLists() {
     const add = make('button', { type: 'button', className: 'bd-side-item todo-new-list', title: 'New list (Ctrl+L)' }, [
       frame.icon('plus', 17),
@@ -683,6 +733,7 @@ html.bd-todo .todo-narrow .bd-side :is(.todo-view-name, .todo-view-count, b, spa
         if (event.target.closest('button, input, form')) return;
         if (!parts.choose(event, card.dataset.taskId) && event.target.closest('.todo-task-text')) openTask(card.dataset.taskId);
       });
+      card.addEventListener('contextmenu', event => openTaskMenu(event, card.dataset.taskId));
       card.tabIndex = 0;
       card.addEventListener('keydown', event => {
         if (event.key === 'Enter' && event.target === card) openTask(card.dataset.taskId);
