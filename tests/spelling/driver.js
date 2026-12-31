@@ -62,7 +62,7 @@ async function work(window) {
     box.spellcheck = true;
     box.lang = 'en-AU';
     box.style.cssText = 'position:fixed;left:200px;top:300px;width:600px;height:60px;z-index:2147483647;font:30px sans-serif;padding:0;border:0';
-    document.getElementById('todo-wrap').append(box);
+    document.body.append(box);
   })()`);
   const menu = `document.querySelector('.bd-spelling-menu')`;
   const rightClick = async (x) => {
