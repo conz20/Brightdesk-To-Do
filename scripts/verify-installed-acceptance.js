@@ -544,8 +544,10 @@ async function main() {
       await page.run(`() => {
         const box = document.createElement('textarea');
         box.id = 'spelling-box';
+        box.spellcheck = true;
+        box.lang = 'en-AU';
         box.style.cssText = 'position:fixed;left:200px;top:300px;width:600px;height:60px;z-index:2147483647;font:30px sans-serif;padding:0;border:0';
-        (document.querySelector('dialog[open]') || document.body).append(box);
+        document.body.append(box);
       }`);
       let choices = [];
       // The checker of Windows starts with the first word, so type again until it answers.
