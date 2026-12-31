@@ -20,6 +20,10 @@ test('To Do has a dedicated task workspace instead of the generic document edito
   assert.match(renderer, /todo: \{ title: 'My tasks', tasks: \[\] \}/);
 });
 
+test('the selected proofing language is inherited by the dedicated To Do task workspace', () => {
+  assert.match(renderer, /const lang = state\\.proofingLanguage \\|\\| state\\.displayLanguage \\|\\| 'en-AU';[\\s\\S]*const todoWorkspace = \\\$\\('todo-wrap'\\);[\\s\\S]*if \\(todoWorkspace\\) todoWorkspace\\.lang = lang;/);
+});
+
 test('To Do task controls are wired to the tested task service and local save flow', () => {
   assert.match(html, /data-todo-view="my-day"/);
   assert.match(html, /data-todo-view="important"/);
@@ -28,9 +32,9 @@ test('To Do task controls are wired to the tested task service and local save fl
   assert.match(html, /data-todo-view="completed"/);
   assert.match(renderer, /BrightdeskTodoService\.createTask/);
   assert.match(renderer, /BrightdeskTodoService\.updateTask/);
-  assert.match(renderer, /BrightdeskTodoService\.setCompleted/);
+  assert.match(renderer, /BrightdeskTodoService\.completeInList/);
   assert.match(renderer, /BrightdeskTodoService\.deleteTask/);
-  assert.match(renderer, /function saveTodoTasks\(\) \{ persist\(\)/);
+  assert.match(renderer, /function saveTodoTasks\(\) \{ invalidateTodoNativeSearch\(\); persist\(\)/);
   assert.ok(html.indexOf('src="todo-service.js"') < html.indexOf('src="app.js"'));
 });
 

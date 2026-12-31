@@ -9,6 +9,7 @@ test("loads the native engine or a compatible JavaScript fallback", () => {
     assert.equal(info.native, true);
     assert.equal(info.nodeApiVersion, 8);
     assert.ok(info.capabilities.includes("vector-ranking"));
+    assert.ok(info.capabilities.includes("local-task-search-packed"));
   }
 });
 test("normalizes vectors and rejects zero vectors",()=>{const v=normalizeEmbedding([3,4]);assert.ok(Math.abs(v[0]-0.6)<1e-10);assert.throws(()=>normalizeEmbedding([0,0]),/non-zero/i);});
@@ -83,4 +84,38 @@ test("product quality workflow builds Rust before requiring the native engine in
   assert.ok(rustWorkflowSource.includes("npm run rust:check"));
   assert.ok(rustWorkflowSource.includes('BRIGHTDESK_REQUIRE_NATIVE_ENGINE: "1"'));
   assert.ok(rustWorkflowSource.includes("run: npm test"));
+});
+
+import { searchTextMatches as exportedSearchTextMatches } from "../scripts/rust-engine.mjs";
+import { searchTextMatchesPacked as exportedSearchTextMatchesPacked } from "../scripts/rust-engine.mjs";
+const todoPreloadSource = readFileSync(new URL("../src/preload.js", import.meta.url), "utf8");
+const todoAppSource = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
+test("To Do exports bounded Rust search and routes large offline queries through it", () => {
+  assert.deepEqual(exportedSearchTextMatches("report", ["Prepare REPORT", "review notes"]), [0]);
+  assert.ok(todoPreloadSource.includes("native:search-text-matches"));
+  assert.ok(todoAppSource.includes("window.brightdesk.searchTextMatchesPacked(searchQuery,packedCandidates)"));
+  assert.ok(todoAppSource.includes("tasksRef.length<100"));
+  assert.ok(todoAppSource.includes("totalBytes<5*1024*1024"));
+  assert.ok(todoAppSource.includes("todoNativeSearchCache"));
+});
+
+test("packed To Do Rust search preserves field indexes", () => {
+  assert.deepEqual(exportedSearchTextMatchesPacked("report", "Prepare REPORT\0review notes\0report due"), [0, 2]);
+  assert.throws(() => exportedSearchTextMatchesPacked("é", "report"), /ASCII/i);
+});
+
+test("Rust finds the same tasks as JavaScript, also by category and across the title and notes", async () => {
+  const { default: todo } = await import("../src/todo-service.js");
+  const categories = [{ id: "home", name: "Household" }, { id: "work", name: "Office" }];
+  const tasks = [
+    { id: "a", title: "Prepare report", notes: "for Monday", categories: ["work"], createdAt: "1" },
+    { id: "b", title: "Buy milk", notes: "", categories: ["home"], createdAt: "2" },
+    { id: "c", title: "Call Sam", notes: "about the report", createdAt: "3" }
+  ];
+  const packed = tasks.map(task => todo.searchText(task, categories)).join("\0");
+  for (const [query, expected] of [["OFFICE", ["a"]], ["report for", ["a"]], ["report", ["a", "c"]], ["household", ["b"]], ["nothing", []]]) {
+    const rust = exportedSearchTextMatchesPacked(query, packed).map(index => tasks[index].id);
+    assert.deepEqual(Array.from(rust), expected, query);
+    assert.deepEqual(todo.filterTasks(tasks, { query, categories }).map(task => task.id), expected, query);
+  }
 });

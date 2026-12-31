@@ -1,7 +1,17 @@
-# Brightdesk To Do printing integration
+# Brightdesk To Do printing status
 
-To Do uses the canonical dependency-free Brightdesk Printing adapter snapshot. The Electron main process owns sender-authorized IPC for queue listing, network discovery, user-selected WSD pairing, printer capabilities, OS settings and print submission. The context-isolated preload exposes only the narrow printing API.
+**Status: connected to Brightdesk-Printing.** Checked on 22 December 2026.
 
-The native build script runs after the Rust Node-API module. macOS builds the Bonjour/IPP helper as a universal Apple Silicon and Intel executable; Windows builds the IPP/WSD helper using Visual Studio C++ Build Tools and Windows SDK; Linux uses host CUPS `ippfind` for network discovery. Installer configuration unpacks the printer helpers and Rust module outside ASAR.
+- The Print page, the printer list, the print jobs and the PDF come from [Brightdesk-Printing](https://github.com/conz20/Brightdesk-Printing/blob/main/docs/print-page.md). The copy is in `src/vendor/brightdesk-printing/`, and `src/vendor/printing-vendored.json` records its exact commit and a SHA-256 for every file.
+- `src/frame/desktop-frame.js` connects it to the desktop side. Only the main frame of the product window can ask it anything.
+- `src/preload.js` gives the window named printing actions and nothing else of Electron.
+- Brightdesk To Do decides what is on the paper: the list that is open, without the window around it.
+- PDF files and printed pages are made from the same paper as the preview.
 
-Printing uses the visible OS print dialog. Brightdesk does not silently create queues, pair devices, install drivers or upload document contents. Submission acceptance does not confirm a physical page was printed. Virtual-printer tests are not physical printer verification.
+## What was checked
+
+A real job from Brightdesk To Do went through a CUPS queue on Linux and the finished page was read back. Windows, macOS and a physical printer have not been tried yet. "Sent to the printer" means that the computer accepted the job. It does not prove that paper came out.
+
+## Changing it
+
+Change the shared files in Brightdesk-Printing, then run `node scripts/sync-to-product.mjs <this folder>` there. `tests/frame-print.test.js` fails when a copied file was edited here.
