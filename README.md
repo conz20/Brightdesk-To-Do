@@ -272,7 +272,7 @@ Saving and exporting never write into the old file. `src/safe-save.js` writes a 
 
 On Windows and Linux, Electron's built-in spell checker used to download dictionaries from a Google server when the program opened. `src/spellcheck-network.js` stops that. English word lists (Australia, Canada, United Kingdom and United States) come with Brightdesk To Do in `src/spelling/` instead, and `src/bundled-spelling.js` puts them where the checker looks. Spelling follows the English of the computer. Windows uses its own list where it has one. macOS uses its own spell checker.
 
-Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). There is no "add to dictionary" yet. Linux does not check other languages. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
+Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). The selected proofing language is applied to the To Do task workspace itself, so current and newly-created task fields inherit the right language; this is especially important on macOS, where the native checker chooses its dictionary from the text's language tag. There is no "add to dictionary" yet. Linux does not check other languages. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
 
 The word lists are the files Electron publishes with version 45.8.2 (`src/spelling/files.json` has their SHA-256). They are made from SCOWL. Their licences are beside them.
 
@@ -345,7 +345,7 @@ The installed-program check (`scripts/verify-offline-work.js`) accepts that the 
 
 It needs a display, so `npm test` skips it. To run it on Windows or macOS, use `BRIGHTDESK_OFFLINE_E2E=1 npm run test:offline`. On Linux, put `xvfb-run -a` in front. To keep the evidence files, set `BRIGHTDESK_OFFLINE_REPORT` to a folder. `.github/workflows/offline-acceptance.yml` runs the test on Windows, macOS and Linux for every change to To Do, and keeps the evidence for 30 days.
 
-The test runs To Do from its source code.
+The test runs To Do from its source code. The installed spelling check explicitly enables spell checking and sets the field language to `en-AU`, so macOS exercises the native checker with the same language metadata that a customer field inherits.
 
 ### Offline acceptance on the installed program
 
@@ -366,7 +366,7 @@ The test runs To Do from its source code.
 
 ## When the Mac checks run
 
-Windows and Linux checks run on every change to Brightdesk To Do. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
+Windows and Linux checks run on every change to Brightdesk To Do. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. A narrowly scoped repair branch may also opt into macOS and Intel Mac verification when a Mac-only fault needs direct validation. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
 
 ### Dependency security note
 
