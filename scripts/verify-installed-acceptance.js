@@ -8,7 +8,8 @@
 // Cases (see docs/architecture/OFFLINE_FIRST_TEST_EXECUTION_MATRIX.md in Brightdesk-suite):
 //   OF-003 a list and tasks, due dates (typed in words and picked), priorities, steps, notes, importance, My Day,
 //          completing, deleting, sorting, local search, and a reminder shown by the open window without a server
-//   OF-004 a local file attached through the real "Add files" field, and the CSV export made locally
+//   OF-004 a local file attached through the real "Add files" field, and the CSV export made locally; the CSV
+//          saved through Share > Save tasks as CSV and the system's Save window, and read back from disk
 //   OF-005 a reminder file stopped half way is ignored, and a damaged one is rebuilt from the tasks
 //   OF-007 the update check and an optional font download fail cleanly while work carries on and saves
 //   OF-008 after reconnecting, the optional action works again and nothing is repeated by itself
@@ -24,6 +25,47 @@ const os = require('node:os');
 const path = require('node:path');
 
 const { UPDATE_HOSTS, FONT_HOST, Page, until, pause, standInInternet, freePort, start, cutPower, leaveHome } = require('./verify-offline-work.js');
+
+// Answers the system's Save window inside the program's main process, as a person would, with the files this check
+// chose. To Do's CSV export hands the file to the window as a download, and a download asks for the Save window
+// unless its place is already set, so setting the place answers the window. It runs there through Node's inspector
+// (--inspect), so nothing in Brightdesk To Do is changed for the test. Each chosen file answers one download, in
+// order; any other download is cancelled. Every download is noted with how it ended, so the check sees what To Do
+// really wrote.
+function answerSaveWindows(electron, chosen) {
+  const downloads = electron.session.defaultSession;
+  const store = (globalThis.brightdeskTestDownloads ||= {});
+  if (store.listener) downloads.off('will-download', store.listener);
+  store.asked = [];
+  const queue = [...(chosen?.save || [])];
+  store.listener = (event, item) => {
+    const file = queue.shift() || null;
+    const note = { suggested: String(item.getFilename()), type: String(item.getMimeType()), answered: file, state: 'progressing' };
+    store.asked.push(note);
+    if (!file) {
+      note.state = 'cancelled';
+      item.cancel();
+      return;
+    }
+    item.setSavePath(file);
+    item.once('done', (done, state) => {
+      note.state = state;
+    });
+  };
+  downloads.on('will-download', store.listener);
+  return true;
+}
+
+// Gives downloads back their own Save window.
+function restoreSaveWindows(electron) {
+  const store = globalThis.brightdeskTestDownloads;
+  if (!store?.listener) return false;
+  electron.session.defaultSession.off('will-download', store.listener);
+  store.listener = null;
+  return true;
+}
+
+const inMain = action => `value => (${action})(process.mainModule.require('electron'), value)`;
 
 // A word nobody else writes, put into every piece of customer content, so it can be looked for in what went out.
 const marker = () => `BDT${crypto.randomBytes(5).toString('hex')}`;
@@ -71,7 +113,8 @@ class Cases {
 // Accepts the Terms when the program asks for them (Linux packages do on first launch) and opens the work window.
 async function openProduct(program, profile, internet) {
   const port = await freePort();
-  const child = start(program, profile, port, internet.port);
+  const mainPort = await freePort();
+  const child = start(program, profile, port, internet.port, [`--inspect=127.0.0.1:${mainPort}`]);
   const first = await Page.open(port, /(terms|index)\.html/i);
   if (/terms\.html/i.test(first.url)) {
     await until('the Terms', () =>
@@ -89,6 +132,7 @@ async function openProduct(program, profile, internet) {
   }
   first.close();
   const page = await Page.open(port, /index\.html/i);
+  page.mainPort = mainPort;
   await until('Brightdesk To Do to finish opening', () => page.run("() => document.readyState === 'complete' && !!document.getElementById('todo-new-title') && window.BrightdeskFrame?.isStarted() === true && typeof todoTasks === 'function'"), 60);
   await pause(1500);
   await leaveHome(page);
@@ -221,7 +265,6 @@ async function main() {
   let laterReminder;
   const report = { product: 'Brightdesk To Do', label, program, platform: `${os.type()} ${os.release()} ${os.version?.() || ''} (${process.platform} ${process.arch})`, commit: process.env.GITHUB_SHA || null, startedAt: new Date().toISOString() };
   report.notRun = [
-    { id: 'OF-004 export file', reason: "Writing the CSV file needs the system's Save window; the CSV words were checked, the file was not written." },
     { id: 'OF-004 template import', reason: "Importing a template file needs the system's Open window." },
     { id: 'OF-003 reminders while closed', reason: 'Turning this on makes To Do start with the computer and stay in the notification area, which would change the test computer; only reminders in the open window and the reminder file were checked.' },
     { id: 'OF-003 dictation words', reason: 'The test computers have no microphone; the speech model was run on generated sound, so speech recognition itself was not verified.' },
@@ -372,8 +415,8 @@ async function main() {
       const listed = await page.run(`name => [...document.querySelectorAll('.todo-details .todo-file')].some(item => item.textContent === name)`, attachmentName);
       if (!listed) throw new Error('The attached file is not listed in the details.');
 
-      // The CSV export through Share > Save tasks as CSV. The file it makes is caught before the system's Save
-      // window would open, which an unattended test cannot answer, so the words are checked but no file is written.
+      // The CSV export through Share > Save tasks as CSV, caught in the window so its words can be checked;
+      // "OF-004 export file" then writes the same file through the system's Save window.
       await page.run(`() => {
         window.__bdCaught = [];
         window.__bdCreate = URL.createObjectURL;
@@ -392,7 +435,37 @@ async function main() {
       const missing = [words.invoice, words.plants, words.trainEdited, words.step, words.note, words.list, 'high'].filter(word => !csv.text.includes(word));
       if (missing.length) throw new Error(`The CSV lacks ${JSON.stringify(missing)}: ${csv.text.slice(0, 300)}`);
       if (!(await kept(page)).includes(attachmentName)) throw new Error('The attachment was not kept with the task.');
-      return `"${attachmentName}" was attached through the Add files field, kept on this computer and read back with its words; Share > Save tasks as CSV made "${csv.name}" (${csv.text.length} characters) with every task, list, step, note and priority. Writing that file opens the system's Save window, which an unattended test cannot answer, so the file itself was not written; importing a template also needs the system's Open window.`;
+      return `"${attachmentName}" was attached through the Add files field, kept on this computer and read back with its words; Share > Save tasks as CSV made "${csv.name}" (${csv.text.length} characters) with every task, list, step, note and priority.`;
+    });
+
+    await cases.check('OF-004 export file', 'Save the tasks as a CSV file through Share > Save tasks as CSV and the system\u2019s Save window, and read the file back from disk', async () => {
+      let main;
+      try {
+        main = await Page.open(page.mainPort, /./, 'node');
+      } catch (error) {
+        return { notRun: `The program's main process could not be reached with --inspect (${error.message}), so the system's Save window could not be answered.` };
+      }
+      const folder = path.join(work, `Exported ${M}`);
+      fs.mkdirSync(folder, { recursive: true });
+      const file = path.join(folder, `Tasks ${M}.csv`);
+      try {
+        await main.run(inMain(answerSaveWindows), { save: [file] });
+        await page.click('Share');
+        await page.click('Save tasks as CSV\u2026');
+        const asked = await until("the system's Save window and the file", async () => {
+          const list = await main.run('() => globalThis.brightdeskTestDownloads.asked');
+          return list.length && list.every(item => item.state !== 'progressing') && list;
+        }, 30);
+        if (asked.length !== 1 || asked[0].state !== 'completed') throw new Error(`To Do's Save window was asked for ${JSON.stringify(asked)}`);
+        if (!/\.csv$/i.test(asked[0].suggested)) throw new Error(`The Save window suggested "${asked[0].suggested}", not a CSV file.`);
+        const text = fs.readFileSync(file, 'utf8');
+        const missing = [words.invoice, words.plants, words.trainEdited, words.step, words.note, words.list, 'high'].filter(word => !text.includes(word));
+        if (missing.length) throw new Error(`The CSV file lacks ${JSON.stringify(missing)}: ${text.slice(0, 300)}`);
+        return `in the installed program, Share > Save tasks as CSV opened the system's Save window for "${asked[0].suggested}" (${asked[0].type || 'no type given'}); the test answered it with "${path.basename(file)}" in a folder of its own, and To Do wrote a CSV file of ${Buffer.byteLength(text)} bytes, read back here from disk with every task, list, step, note and priority. The window was answered inside the program's main process, reached with --inspect, because an unattended test cannot click it.`;
+      } finally {
+        await main.run(inMain(restoreSaveWindows)).catch(() => {});
+        main.close();
+      }
     });
 
     await pause(8000);
@@ -615,7 +688,7 @@ async function main() {
   console.log(`No offline acceptance case failed on ${label} (${report.platform}).${open.length ? ` Not passed and recorded as such: ${open.join(', ')}.` : ''}`);
 }
 
-module.exports = { findWords, marker, openProduct };
+module.exports = { findWords, marker, openProduct, answerSaveWindows, restoreSaveWindows };
 
 if (require.main === module)
   main().then(
