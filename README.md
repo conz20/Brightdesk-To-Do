@@ -238,7 +238,7 @@ See [the desktop installer guide](docs/DESKTOP-INSTALLERS.md) for product-specif
 
 The test job of `desktop-installers.yml` installs the locked dependencies with `npm ci` before its Rust checks and tests. Before 28 December 2026 it skipped that step, so its tests stopped at missing packages and no installer was built. `tests/workflow-dependency-install.test.js` now checks that every workflow job installs the dependencies before it runs the tests.
 
-The installed check (`scripts/verify-installed-acceptance.js`) also writes a file through the system's Save window: it starts the installed program with `--inspect` on a free local port, answers the Save window inside the main process with a file the test chose, presses Share > Save tasks as CSV, and reads the CSV back from disk ("OF-004 export file"). Nothing in To Do is changed for the test. If the main process cannot be reached, that case is recorded as **not run**.
+The installed check (`scripts/verify-installed-acceptance.js`) also writes a file through the system's Save window: it starts the installed program with `--inspect` on a free local port, answers the Save window inside the main process with a file the test chose, presses Share > Save tasks as CSV, and reads the CSV back from disk ("OF-004 export file"). Nothing in To Do is changed for the test. In the same way it answers the system's Open window to import an Excel template it makes itself through File > New > Import a template, and checks that To Do keeps it under Your templates ("OF-004 template import"). If the main process cannot be reached, those cases are recorded as **not run**.
 
 
 ## Imported Microsoft source code
