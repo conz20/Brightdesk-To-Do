@@ -59,8 +59,10 @@ async function work(window) {
   await run(`(() => {
     const box = document.createElement('textarea');
     box.id = 'spelling-box';
+    box.spellcheck = true;
+    box.lang = 'en-AU';
     box.style.cssText = 'position:fixed;left:200px;top:300px;width:600px;height:60px;z-index:2147483647;font:30px sans-serif;padding:0;border:0';
-    (document.querySelector('dialog[open]') || document.body).append(box);
+    document.getElementById('todo-wrap').append(box);
   })()`);
   const menu = `document.querySelector('.bd-spelling-menu')`;
   const rightClick = async (x) => {
@@ -117,6 +119,8 @@ async function work(window) {
     const rich = document.createElement('div');
     rich.id = 'spelling-rich';
     rich.contentEditable = 'true';
+    rich.spellcheck = true;
+    rich.lang = 'en-AU';
     rich.style.cssText = ${box}.style.cssText + ';background:#fff;color:#000';
     ${box}.replaceWith(rich);
   })()`);
