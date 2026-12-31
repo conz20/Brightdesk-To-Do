@@ -642,6 +642,11 @@ function proofingPack() { return installedPack(state.proofingLanguage) || instal
 function updateDocumentLanguage() {
   const lang = state.proofingLanguage || state.displayLanguage || 'en-AU';
   editor.lang = lang; $('notes-editor').lang = lang;
+  // macOS chooses its native spelling dictionary from the text field's language. The task
+  // workspace owns many dynamically-created inputs, so give every present or future task field
+  // the selected proofing language through its containing section.
+  const todoWorkspace = $('todo-wrap');
+  if (todoWorkspace) todoWorkspace.lang = lang;
   sheetWrap.querySelectorAll('input').forEach(input => { input.lang = lang; });
   slideWrap.querySelectorAll('textarea').forEach(input => { input.lang = lang; });
 }
