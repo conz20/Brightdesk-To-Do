@@ -176,6 +176,52 @@ The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in
 
 If To Do's own speech files cannot start, Brightdesk Voice takes over for English. It runs the Moonshine model in its own native host, which the installer carries in `native-host/dictation`, and hears the microphone itself, on this computer. `src/frame/speech-backup.js` decides when Voice may help: only for English, and not when the microphone is missing or not allowed. Copies without that folder, such as Intel Macs, keep To Do's own dictation only. Voice dictation was checked in Brightdesk Voice's own CI on Linux, Windows x64 and Apple Silicon macOS with synthetic speech; it has not been tried inside an installed To Do yet.
 
+## Keyboard shortcuts
+
+Press F1 (Fn+F1 on a Mac) to see this list while you work.
+
+| What it does | Mac | Windows | Linux |
+| --- | --- | --- | --- |
+| **Tasks** |  |  |  |
+| Add a task | Cmd+N | Ctrl+N | Ctrl+N |
+| Mark as done or not done | Cmd+D | Ctrl+D | Ctrl+D |
+| Add to My Day or take it out | Cmd+T | Ctrl+T | Ctrl+T |
+| Mark as important or not | Cmd+Shift+I | Ctrl+Shift+I | Ctrl+Shift+I |
+| Choose every task on show, or none | Cmd+Shift+A | Ctrl+Shift+A | Ctrl+Shift+A |
+| Categories | Cmd+Shift+K | Ctrl+Shift+K | Ctrl+Shift+K |
+| Next task | Down | Down | Down |
+| Previous task | Up | Up | Up |
+| Open the details of this task | Return | Enter | Enter |
+| **Lists and view** |  |  |  |
+| New list | Cmd+L | Ctrl+L | Ctrl+L |
+| New group | Cmd+Shift+G | Ctrl+Shift+G | Ctrl+Shift+G |
+| Suggestions for My Day | Cmd+Shift+M | Ctrl+Shift+M | Ctrl+Shift+M |
+| Sort these tasks | Cmd+Shift+S | Ctrl+Shift+S | Ctrl+Shift+S |
+| Background of this list | Cmd+Shift+B | Ctrl+Shift+B | Ctrl+Shift+B |
+| Search | Cmd+F | Ctrl+F | Ctrl+F |
+| Make the side list narrow or wide | Cmd+1 | Ctrl+1 | Ctrl+1 |
+| Email tasks | Cmd+Shift+E | Ctrl+Shift+E | Ctrl+Shift+E |
+| **Everywhere** |  |  |  |
+| Save | Cmd+S | Ctrl+S | Ctrl+S |
+| Open a file | Cmd+O | Ctrl+O | Ctrl+O |
+| Print | Cmd+P | Ctrl+P | Ctrl+P |
+| Undo | Cmd+Z | Ctrl+Z | Ctrl+Z |
+| Redo | Cmd+Y | Ctrl+Y | Ctrl+Y |
+| Cut | Cmd+X | Ctrl+X | Ctrl+X |
+| Copy | Cmd+C | Ctrl+C | Ctrl+C |
+| Paste | Cmd+V | Ctrl+V | Ctrl+V |
+| Search for a command | Option+Q | Alt+Q | Alt+Q |
+| Show or hide the ribbon | Cmd+Fn+F1 | Ctrl+F1 | Ctrl+F1 |
+| Move to the next part of the window | Fn+F6 | F6 | F6 |
+| Move to the previous part of the window | Shift+Fn+F6 | Shift+F6 | Shift+F6 |
+| Save as, or export | Fn+F12 | F12 | F12 |
+| Close the window | Cmd+W | Ctrl+W | Ctrl+W |
+| Start or stop dictation | Option+\` | Alt+\` | Alt+\` |
+| Show this list | Fn+F1 | F1 | F1 |
+| Open File | No shortcut | Alt+F | Alt+F |
+
+Some Linux desktops also keep a few Alt and Ctrl+Alt keys for themselves. You can change those in the settings of the desktop.
+
 ## Current first-use workflows
 
 - Create tasks with a title and optional notes.
