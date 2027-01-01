@@ -288,3 +288,45 @@ test("the program's own Open window comes back afterwards, and putting it back w
     "answering twice still restores the real one",
   );
 });
+
+// Reminders while To Do is closed make it start with the computer. The check keeps that inside the test with the helpers
+// below, sent to the main process as text: they must work there on their own, and must put the program's own back.
+const {
+  keepStartWithComputerHere,
+  restoreStartWithComputer,
+} = require("../scripts/verify-installed-acceptance.js");
+
+test("starting with the computer is kept inside the test folder and the login-item request is only noted", () => {
+  const made = [];
+  const ownGetPath = function (name) {
+    return `/home/person/${name}`;
+  };
+  const ownLogin = (settings) => made.push(settings);
+  const electron = { app: { getPath: ownGetPath, setLoginItemSettings: ownLogin } };
+  const context = vm.createContext({});
+  const run = (helper, value) => vm.runInContext(`(${helper})`, context)(electron, value);
+  assert.equal(run(keepStartWithComputerHere, "/work/start"), true);
+  assert.equal(electron.app.getPath("appData"), "/work/start");
+  assert.equal(electron.app.getPath("userData"), "/home/person/userData");
+  electron.app.setLoginItemSettings({ openAtLogin: true, args: ["--background"] });
+  assert.deepEqual(made, [], "the real login item was not made");
+  assert.deepEqual(plain(vm.runInContext("globalThis.brightdeskTestStart.asked", context)), [
+    { openAtLogin: true, args: ["--background"] },
+  ]);
+  // Asking again keeps the program's own to put back.
+  run(keepStartWithComputerHere, "/work/again");
+  assert.equal(run(restoreStartWithComputer), true);
+  assert.equal(electron.app.getPath, ownGetPath);
+  assert.equal(electron.app.setLoginItemSettings, ownLogin);
+});
+
+test("the check turns on reminders while To Do is closed and no longer lists them as not run", () => {
+  const check = fs.readFileSync(path.join(__dirname, "..", "scripts", "verify-installed-acceptance.js"), "utf8");
+  assert.match(check, /cases\.check\('OF-003 reminders while closed'/);
+  assert.doesNotMatch(check, /id: 'OF-003 reminders while closed'/);
+  // The case closes the window, so it must come after every case that uses it and before the sudden stop.
+  const at = check.indexOf("cases.check('OF-003 reminders while closed'");
+  const stop = check.indexOf("await cutPower(child);", at);
+  assert.ok(at > check.indexOf("cases.check('OF-004 template import'"));
+  assert.ok(stop > at && !check.slice(at + 1, stop).includes("cases.check("));
+});
