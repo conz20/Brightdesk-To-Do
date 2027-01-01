@@ -398,7 +398,7 @@ The test runs To Do from its source code. The installed spelling check explicitl
 - reopen after a sudden stop: the list, every task detail, the attached file and the deletion are all still there;
 - OF-007 and OF-008: an optional font download and the update check fail cleanly offline while a task added meanwhile still saves; after reconnecting, nothing is repeated by itself and asking for new fonts works again without a restart;
 - OF-010: the marker words, file names and folders appear in no request, and only the update and Brightdesk-Fonts addresses are asked for;
-- OF-011: bundled fonts and language packs work offline and a language that is not provided gives only its own message. A wrong word typed in a text box gets a correction from the right-click menu;
+- OF-011: bundled fonts and language packs work offline and a language that is not provided gives only its own message. A wrong word typed in a text box gets a correction from the right-click menu. On an Intel Mac this sometimes fails for a whole session, for a reason not found yet, so a failure also records what was typed and whether the window was visible and had the focus;
 - OF-012: tasks kept under the earlier storage key (`brightdesk-docs-v2`) are shown offline and saved under the current key after the next change. A move stopped half way is not tested, because the earlier key is only read.
 
 `tests/installed-acceptance.test.js` proves the stand-in internet catches customer words in an address, a header or the start of a secure connection, that the marker words are never read as dates, and that the reminder file rules above hold. Update checks against a real release have not been tested, so the offline-first status stays **In progress**.
