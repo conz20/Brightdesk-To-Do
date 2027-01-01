@@ -717,8 +717,9 @@ async function main() {
         document.body.append(box);
       }`);
       let choices = [];
+      let tries = 0;
       // The checker of Windows starts with the first word, so type again until it answers.
-      for (let i = 0; i < 12 && choices.length < 4; i += 1) {
+      for (; tries < 12 && choices.length < 4; tries += 1) {
         await page.run("() => { const box = document.getElementById('spelling-box'); document.querySelector('.bd-spelling-menu')?.hidePopover(); box.value = ''; box.focus(); }");
         for (const key of 'recieved here ') {
           await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key, text: key });
@@ -729,9 +730,11 @@ async function main() {
         await new Promise(done => setTimeout(done, 500));
         choices = await page.run("() => [...document.querySelectorAll('.bd-spelling-menu button')].map(button => button.textContent)");
       }
+      // On some Macs no correction ever comes in one session, so keep what tells why.
+      const seen = await page.run("() => { const box = document.getElementById('spelling-box'); return { text: box.value, focused: document.activeElement === box, windowFocused: document.hasFocus(), visibility: document.visibilityState, computer: navigator.languages }; }");
       await page.run("() => { document.querySelector('.bd-spelling-menu')?.hidePopover(); document.getElementById('spelling-box').remove(); }");
-      if (!choices.includes('received')) throw new Error(`Spelling: ${JSON.stringify({ set, choices })}`);
-      return `"recieved" was found wrong and "received" was offered (${set.code || 'the checker of macOS'})`;
+      if (!choices.includes('received')) throw new Error(`Spelling: ${JSON.stringify({ set, choices, tries, ...seen })}`);
+      return `"recieved" was found wrong and "received" was offered on try ${tries} (${set.code || 'the checker of macOS'}; window focused: ${seen.windowFocused}, ${seen.visibility})`;
     });
 
     await cases.check('OF-007', 'The update check and a font download fail cleanly offline while work goes on and saves', async () => {
