@@ -15,13 +15,21 @@ test('To Do has a dedicated task workspace instead of the generic document edito
   assert.match(html, /id="todo-create-form"/);
   assert.match(html, /id="todo-task-list"/);
   assert.match(renderer, /function renderTodoWorkspace\(\)/);
-  assert.match(renderer, /if \(isTodo\) renderTodoWorkspace\(\)/);
-  assert.match(renderer, /todo: \{ title: 'Brightdesk To Do'/);
+  assert.match(renderer, /^    renderTodoWorkspace\(\);$/m);
   assert.match(renderer, /todo: \{ title: 'My tasks', tasks: \[\] \}/);
 });
 
-test('the selected proofing language is inherited by the dedicated To Do task workspace', () => {
-  assert.match(renderer, /const lang = state\\.proofingLanguage \\|\\| state\\.displayLanguage \\|\\| 'en-AU';[\\s\\S]*const todoWorkspace = \\\$\\('todo-wrap'\\);[\\s\\S]*if \\(todoWorkspace\\) todoWorkspace\\.lang = lang;/);
+test('the whole To Do screen carries the chosen spelling language', () => {
+  const vm = require('node:vm');
+  const from = renderer.indexOf('function updateDocumentLanguage()');
+  const screen = {};
+  vm.runInNewContext(renderer.slice(from, renderer.indexOf('\n}\n', from) + 2) + 'updateDocumentLanguage();', {
+    $: id => (id === 'todo-wrap' ? screen : null),
+    state: { proofingLanguage: 'fr-FR', displayLanguage: 'en-AU' }
+  });
+  assert.equal(screen.lang, 'fr-FR');
+  assert.match(renderer, /^    updateDocumentLanguage\(\);$/m);
+  assert.match(renderer, /'brightdesk-proofing-language', code\); updateDocumentLanguage\(\);/);
 });
 
 test('To Do task controls are wired to the tested task service and local save flow', () => {
@@ -50,6 +58,5 @@ test('To Do is registered as a separate Brightdesk app with its own navigation c
   const todo = catalog.find(item => item.id === 'todo');
   assert.ok(todo);
   assert.equal(todo.name, 'Brightdesk To Do');
-  assert.match(renderer, /todo: \{ title: 'Brightdesk To Do'/);
-  assert.match(renderer, /function setApp\(app\).*configs\[app\] \|\| genericConfigs\[app\]/);
+  assert.doesNotMatch(renderer, /function setApp/);
 });
