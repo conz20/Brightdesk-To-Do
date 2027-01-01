@@ -155,6 +155,7 @@ The selection is stored as an app-level display preference in the existing local
 - The Print page starts with the default printer of the computer and says when a printer is paused or offline. It leaves out colour or two-sided printing when the printer has said it cannot do them, takes margins of your own in centimetres, and opens the printer settings of the computer to add a printer. What comes out of the printer is the same paper as the preview.
 - Print the open view, every task under its list, or only the open task. The preview can also fit its width. A printer that refuses jobs is named, nothing is said to be sent to it, and a job for a paused or offline printer is said to wait. The state under the printer's name follows the printer after each job, and a printer that is gone says "Not found".
 - **Keyboard shortcuts** to add, finish, star and move through tasks, with the whole list under F1.
+- **Letters for every ribbon button** on Windows and Linux: press Alt to see a letter over each tab, then press the letters shown to use a button without the mouse. Esc goes back a step and Alt puts them away.
 - **More keyboard shortcuts**: F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Email your work as text, or save a PDF to attach. To Do opens your own email program; you choose who it goes to and press Send.
 - Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux.
@@ -174,6 +175,52 @@ The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in
 `src/frame/` holds the window shared by the Brightdesk products, and `src/todo-window.js` holds the parts that belong to To Do. Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, a Thai Zipformer model for Thai, and the multilingual Whisper base model for 17 other languages, which `scripts/prepare-speech-model.js` fetches and checks when To Do is packaged; To Do itself never downloads them. On the three real Thai recordings supplied with the Thai model, it got 14% of characters wrong and Whisper base got 78% wrong. That is a small test, and those recordings may favour the Thai model. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
 
 If To Do's own speech files cannot start, Brightdesk Voice takes over for English. It runs the Moonshine model in its own native host, which the installer carries in `native-host/dictation`, and hears the microphone itself, on this computer. `src/frame/speech-backup.js` decides when Voice may help: only for English, and not when the microphone is missing or not allowed. Copies without that folder, such as Intel Macs, keep To Do's own dictation only. Voice dictation was checked in Brightdesk Voice's own CI on Linux, Windows x64 and Apple Silicon macOS with synthetic speech; it has not been tried inside an installed To Do yet.
+
+## Keyboard shortcuts
+
+Press F1 (Fn+F1 on a Mac) to see this list while you work.
+
+| What it does | Mac | Windows | Linux |
+| --- | --- | --- | --- |
+| **Tasks** |  |  |  |
+| Add a task | Cmd+N | Ctrl+N | Ctrl+N |
+| Mark as done or not done | Cmd+D | Ctrl+D | Ctrl+D |
+| Add to My Day or take it out | Cmd+T | Ctrl+T | Ctrl+T |
+| Mark as important or not | Cmd+Shift+I | Ctrl+Shift+I | Ctrl+Shift+I |
+| Choose every task on show, or none | Cmd+Shift+A | Ctrl+Shift+A | Ctrl+Shift+A |
+| Categories | Cmd+Shift+K | Ctrl+Shift+K | Ctrl+Shift+K |
+| Next task | Down | Down | Down |
+| Previous task | Up | Up | Up |
+| Open the details of this task | Return | Enter | Enter |
+| **Lists and view** |  |  |  |
+| New list | Cmd+L | Ctrl+L | Ctrl+L |
+| New group | Cmd+Shift+G | Ctrl+Shift+G | Ctrl+Shift+G |
+| Suggestions for My Day | Cmd+Shift+M | Ctrl+Shift+M | Ctrl+Shift+M |
+| Sort these tasks | Cmd+Shift+S | Ctrl+Shift+S | Ctrl+Shift+S |
+| Background of this list | Cmd+Shift+B | Ctrl+Shift+B | Ctrl+Shift+B |
+| Search | Cmd+F | Ctrl+F | Ctrl+F |
+| Make the side list narrow or wide | Cmd+1 | Ctrl+1 | Ctrl+1 |
+| Email tasks | Cmd+Shift+E | Ctrl+Shift+E | Ctrl+Shift+E |
+| **Everywhere** |  |  |  |
+| Save | Cmd+S | Ctrl+S | Ctrl+S |
+| Open a file | Cmd+O | Ctrl+O | Ctrl+O |
+| Print | Cmd+P | Ctrl+P | Ctrl+P |
+| Undo | Cmd+Z | Ctrl+Z | Ctrl+Z |
+| Redo | Cmd+Y | Ctrl+Y | Ctrl+Y |
+| Cut | Cmd+X | Ctrl+X | Ctrl+X |
+| Copy | Cmd+C | Ctrl+C | Ctrl+C |
+| Paste | Cmd+V | Ctrl+V | Ctrl+V |
+| Search for a command | Option+Q | Alt+Q | Alt+Q |
+| Show or hide the ribbon | Cmd+Fn+F1 | Ctrl+F1 | Ctrl+F1 |
+| Move to the next part of the window | Fn+F6 | F6 | F6 |
+| Move to the previous part of the window | Shift+Fn+F6 | Shift+F6 | Shift+F6 |
+| Save as, or export | Fn+F12 | F12 | F12 |
+| Close the window | Cmd+W | Ctrl+W | Ctrl+W |
+| Start or stop dictation | Option+\` | Alt+\` | Alt+\` |
+| Show this list | Fn+F1 | F1 | F1 |
+| Open File | No shortcut | Alt+F | Alt+F |
+
+Some Linux desktops also keep a few Alt and Ctrl+Alt keys for themselves. You can change those in the settings of the desktop.
 
 ## Current first-use workflows
 
@@ -226,15 +273,11 @@ The private installer smoke-test scripts are shared verification tooling. Their 
 A platform is complete only after the matching current-version artifacts and SHA-256 records are verified, followed by actual install, first launch, upgrade, repair, uninstall and user-data-preservation checks on that platform. Wine compatibility checks must not be described as native Windows certification. No unverified platform is described as release-ready.
 
 
-### Opening Brightdesk To Do on a Mac for the first time
+### Brightdesk To Do on a Mac
 
-The Mac installers are not yet signed by Apple, so the first time you open Brightdesk To Do, macOS stops it and says it cannot check it for harmful software. Brightdesk works the same once it is open, including dictation. To open it the first time:
+The Mac installers are offered to customers once Apple has approved them and one has opened with no warning on a real Mac. Nobody is asked to change a security setting. macOS asks once for the microphone the first time you dictate. The last screen of the Mac installer appears in the language your Mac uses; any language Brightdesk To Do does not offer shows English.
 
-1. Open **System Settings** and click **Privacy & Security**.
-2. Scroll down to **Security**, find the message about Brightdesk To Do and click **Open Anyway**.
-3. Click **Open Anyway** again and enter your Mac password.
-
-After that, Brightdesk To Do opens normally every time. macOS asks once for the microphone the first time you dictate. Since macOS Sequoia, Control-clicking the product and choosing Open no longer gets past this check, so use the steps above. The same steps appear on the last screen of the Mac installer, in the language your Mac uses: each of the display languages Brightdesk To Do offers has its own translation, and any other language shows English.
+A check for updates sends nothing about you, your work or your computer: `tests/update-privacy.test.js` checks this.
 
 ## Shared offline JSON storage
 
@@ -332,6 +375,12 @@ The English wording says "products" instead of "apps", like the other Brightdesk
 
 The installer includes the Brightdesk Voice engine, which is compiled during the build. On Linux that needs the ALSA sound headers: `sudo apt-get install pkg-config libasound2-dev`. The installer workflows now install them first. They are needed only to build the installer, not to use it.
 
+### Mac install window and Linux software centres
+
+The `.dmg` opens a window in the colours of the Brightdesk To Do icon. `scripts/make-mac-window.js` draws only the background, from `installer/mac-window/layout.js`; the icon in the window is the product's own. The window still needs to be looked at on a real Mac.
+
+`installer/linux/org.brightdesk.todo.metainfo.xml` is what Linux software centres show about Brightdesk To Do. The `.deb` puts it in place. Screenshots and the release date are added when the first version is published.
+
 ### Installer icon
 
 The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `assets/branding/icons/to-do.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer. The small Brightdesk logo, `assets/branding/mark.svg`, matches the new Brightdesk Office Suite icon: the same four panels on a deep ink tile. The 16 and 32 pixel Mac icons are stored in macOS's classic colour and mask form, because macOS can misread PNG pictures at those sizes. `tests/installer-icon.test.js` checks this, and the daily Mac job asks macOS itself to open every size.
@@ -345,6 +394,10 @@ The heading and date of a list are white and sit on the garden picture, a plain 
 The Files page of the Brightdesk Suite lists what was worked on last. For that, `src/recent-work.js` keeps the title and the time of up to 20 changed pieces of work in the folder `Brightdesk Recent Work`, beside this program's own data folder. The work itself is not copied and nothing leaves the computer. Deleted work is taken off the list.
 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
+
+### Words in every language
+
+The messages about saving, the keyboard shortcuts and dictation are shown in every menu language. They were written by an AI assistant and have not been checked by native speakers. `tests/shared-phrases.test.js` checks that no language lacks one.
 
 ### Readable text
 
@@ -397,10 +450,14 @@ The test runs To Do from its source code. The installed spelling check explicitl
 - reopen after a sudden stop: the list, every task detail, the attached file and the deletion are all still there;
 - OF-007 and OF-008: an optional font download and the update check fail cleanly offline while a task added meanwhile still saves; after reconnecting, nothing is repeated by itself and asking for new fonts works again without a restart;
 - OF-010: the marker words, file names and folders appear in no request, and only the update and Brightdesk-Fonts addresses are asked for;
-- OF-011: bundled fonts and language packs work offline and a language that is not provided gives only its own message. A wrong word typed in a text box gets a correction from the right-click menu;
+- OF-011: bundled fonts and language packs work offline and a language that is not provided gives only its own message. A wrong word typed in a text box gets a correction from the right-click menu. On an Intel Mac this sometimes fails for a whole session, for a reason not found yet, so a failure also records what was typed and whether the window was visible and had the focus;
 - OF-012: tasks kept under the earlier storage key (`brightdesk-docs-v2`) are shown offline and saved under the current key after the next change. A move stopped half way is not tested, because the earlier key is only read.
 
 `tests/installed-acceptance.test.js` proves the stand-in internet catches customer words in an address, a header or the start of a secure connection, that the marker words are never read as dates, and that the reminder file rules above hold. Update checks against a real release have not been tested, so the offline-first status stays **In progress**.
+
+## The former Suite
+
+Brightdesk To Do is a product of its own. The former Suite's welcome page, product list and product centre have been removed. If saved settings cannot be read, To Do still opens.
 
 ## While the window opens
 
