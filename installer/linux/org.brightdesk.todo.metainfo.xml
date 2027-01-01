@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What Linux software centres show about Brightdesk To Do. Check changes with: appstreamcli validate -->
+<component type="desktop-application">
+  <id>org.brightdesk.todo</id>
+  <name>Brightdesk To Do</name>
+  <summary>Organise tasks and due dates offline</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="org.brightdesk">
+    <name>Brightdesk</name>
+  </developer>
+  <description>
+    <p>Brightdesk To Do organises tasks, due dates and priorities on your own computer. It works without the internet and without an account.</p>
+    <ul>
+      <li>Set due dates and priorities</li>
+      <li>Get reminders from this computer, without a server</li>
+      <li>Dictate with speech recognition that stays on your computer</li>
+    </ul>
+    <p>Your files stay on your computer. There are no advertisements and nothing is recorded about how you use it.</p>
+  </description>
+  <launchable type="desktop-id">org.brightdesk.todo.desktop</launchable>
+  <categories>
+    <category>Office</category>
+    <category>ProjectManagement</category>
+  </categories>
+  <url type="homepage">https://github.com/conz20/Brightdesk-To-Do</url>
+  <url type="bugtracker">https://github.com/conz20/Brightdesk-To-Do/issues</url>
+  <url type="vcs-browser">https://github.com/conz20/Brightdesk-To-Do</url>
+  <branding>
+    <color type="primary" scheme_preference="light">#69a75a</color>
+    <color type="primary" scheme_preference="dark">#2f6e1d</color>
+  </branding>
+  <content_rating type="oars-1.1"/>
+</component>
