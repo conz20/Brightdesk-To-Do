@@ -346,6 +346,10 @@ The Files page of the Brightdesk Suite lists what was worked on last. For that, 
 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
 
+### Words in every language
+
+The messages about saving, the keyboard shortcuts and dictation are shown in every menu language. They were written by an AI assistant and have not been checked by native speakers. `tests/shared-phrases.test.js` checks that no language lacks one.
+
 ### Readable text
 
 The hint in an empty box follows the colours of the window, so it can be read in light and dark mode (a contrast of at least 4.5 to 1). `tests/readable-text.test.js` checks this.
