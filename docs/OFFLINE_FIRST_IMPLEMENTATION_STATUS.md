@@ -48,7 +48,7 @@ A Rust module existing in the repository does not prove To Do uses it in an actu
 
 ## Packaged Rust evidence, 20 December 2026
 
-Commit `bfe75e9964387f3bd14de54a96a798e932a7a947`, Node.js 26.14.0, Rust 1.100.1, Electron 45.8.0, GitHub-hosted runners.
+Commit `bfe75e9964387f3bd14de54a96a798e932a7a947`, Node.js 26.14.0, Rust 1.101.0, Electron 45.8.0, GitHub-hosted runners.
 
 | Build | Result | Rust inside the packaged program |
 | --- | --- | --- |
