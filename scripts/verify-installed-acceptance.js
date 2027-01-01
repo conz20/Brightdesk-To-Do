@@ -90,6 +90,29 @@ function restoreSaveWindows(electron) {
   return true;
 }
 
+// Reminders while To Do is closed make it start with the computer. This keeps that inside the test: in the program's
+// main process, the folder where Linux desktops read what starts at sign-in is moved to a folder this check chose, and
+// the Windows and macOS login-item request is noted instead of being made. Nothing in To Do is changed for the test.
+function keepStartWithComputerHere(electron, folder) {
+  const { app } = electron;
+  const store = (globalThis.brightdeskTestStart ||= { getPath: app.getPath, setLoginItemSettings: app.setLoginItemSettings });
+  store.asked = [];
+  app.getPath = name => (name === 'appData' ? folder : store.getPath.call(app, name));
+  app.setLoginItemSettings = settings => {
+    store.asked.push(JSON.parse(JSON.stringify(settings)));
+  };
+  return true;
+}
+
+// Puts the program's own paths and login-item request back.
+function restoreStartWithComputer(electron) {
+  const store = globalThis.brightdeskTestStart;
+  if (!store) return false;
+  electron.app.getPath = store.getPath;
+  electron.app.setLoginItemSettings = store.setLoginItemSettings;
+  return true;
+}
+
 const inMain = action => `value => (${action})(process.mainModule.require('electron'), value)`;
 
 // A word nobody else writes, put into every piece of customer content, so it can be looked for in what went out.
@@ -272,7 +295,8 @@ async function main() {
     typedWhileFailing: `Typed while offline ${M}`,
     legacy: `Legacy task ${M}-legacy`,
     afterMove: `After the move ${M}`,
-    attachment: `Attachment words ${M}-file`
+    attachment: `Attachment words ${M}-file`,
+    whileClosed: `Water the seeds ${M}-closed`
   };
   const work = fs.mkdtempSync(path.join(os.tmpdir(), `brightdesk-accept-${M}-`));
   const profile = path.join(work, 'customer');
@@ -290,7 +314,6 @@ async function main() {
   let laterReminder;
   const report = { product: 'Brightdesk To Do', label, program, platform: `${os.type()} ${os.release()} ${os.version?.() || ''} (${process.platform} ${process.arch})`, commit: process.env.GITHUB_SHA || null, startedAt: new Date().toISOString() };
   report.notRun = [
-    { id: 'OF-003 reminders while closed', reason: 'Turning this on makes To Do start with the computer and stay in the notification area, which would change the test computer; only reminders in the open window and the reminder file were checked.' },
     { id: 'OF-003 dictation words', reason: 'The test computers have no microphone; the speech model was run on generated sound, so speech recognition itself was not verified.' },
     { id: 'OF-007 language-resource download', reason: 'Brightdesk To Do offers no online language-resource download; its language packs are bundled and no dictionary pack has been released.' },
     { id: 'OF-012 interrupted migration', reason: 'The earlier storage key is only read and the current key is written by the next save; there is no separate migration write to interrupt.' }
@@ -415,7 +438,7 @@ async function main() {
         }
       }, 15);
       if (internet.asked.length !== asked) throw new Error(`Reminders asked the internet for: ${JSON.stringify(internet.asked.slice(asked))}`);
-      return `the window showed the reminder for "${words.plants}" this minute and it was dismissed; the later reminder (${laterReminder}) was written to reminders.json in the profile (${file.items.length} kept); no request was made. Reminders while To Do is closed were not turned on (see notRun).`;
+      return `the window showed the reminder for "${words.plants}" this minute and it was dismissed; the later reminder (${laterReminder}) was written to reminders.json in the profile (${file.items.length} kept); no request was made. Reminders while To Do is closed are checked in "OF-003 reminders while closed".`;
     });
 
     await cases.check('OF-003/OF-011 dictation', 'Dictation with the bundled speech model and no internet', async () => {
@@ -535,6 +558,84 @@ async function main() {
     });
 
     await pause(8000);
+
+    // Closes the window, so it comes last before the sudden stop below; the program is started again after it.
+    await cases.check('OF-003 reminders while closed', "Turn on reminders while To Do is closed, close its window, and get the reminder from the program left running", async () => {
+      let main;
+      try {
+        main = await Page.open(page.mainPort, /./, 'node');
+      } catch (error) {
+        return { notRun: `The program's main process could not be reached with --inspect (${error.message}), so starting with the computer could not be kept inside the test.` };
+      }
+      const startFolder = path.join(work, 'start-with-computer');
+      fs.mkdirSync(startFolder, { recursive: true });
+      const asked = internet.asked.length;
+      try {
+        await main.run(inMain(keepStartWithComputerHere), startFolder);
+        await showView(page, 'tasks');
+        await addTask(page, words.whileClosed);
+        await openTask(page, words.whileClosed);
+        // The task's own switch, as a click does.
+        await until('the "while To Do is closed" switch', () => page.run(`() => {
+          const box = document.querySelector('.todo-details .todo-while-closed input');
+          if (!box || box.disabled || !box.getClientRects().length) return false;
+          if (!box.checked) box.click();
+          return true;
+        }`), 20);
+        await until('reminders to be on in the file', () => {
+          try {
+            return readReminders(reminderFile).on === true;
+          } catch {
+            return false;
+          }
+        }, 20);
+        const remindAt = await page.run(LOCAL_MINUTE, 2);
+        await setDetail(page, 'Remind me', remindAt);
+        const task = await until('the reminder to be kept for later', async () => {
+          const item = await taskNamed(page, words.whileClosed);
+          try {
+            return item && readReminders(reminderFile).items.some(kept => kept.id === item.id && kept.remindAt === remindAt) && item;
+          } catch {
+            return false;
+          }
+        }, 20);
+        // Close the window as its close button does. To Do stays running for the reminder.
+        const closed = await main.run(`() => {
+          const { BrowserWindow } = process.mainModule.require('electron');
+          const all = BrowserWindow.getAllWindows();
+          for (const window of all) window.close();
+          return all.length;
+        }`);
+        await until('the window to be closed', () => main.run(`() => process.mainModule.require('electron').BrowserWindow.getAllWindows().length === 0`), 20);
+        const shown = await until('the reminder while the window is closed', () => {
+          if (child.exitCode !== null || child.signalCode !== null) throw new Error('To Do stopped when its window was closed.');
+          try {
+            const list = readReminders(reminderFile);
+            return list.shown.some(item => item.id === task.id && item.remindAt === remindAt) && !list.items.some(item => item.id === task.id) && list;
+          } catch {
+            return false;
+          }
+        }, 240);
+        const windows = await main.run(`() => process.mainModule.require('electron').BrowserWindow.getAllWindows().length`);
+        if (windows !== 0) throw new Error(`A window opened by itself: ${windows}`);
+        const requests = await main.run('() => globalThis.brightdeskTestStart.asked');
+        const entry = path.join(startFolder, 'autostart', 'org.brightdesk.todo.desktop');
+        let started;
+        if (process.platform === 'linux') {
+          const text = fs.existsSync(entry) ? fs.readFileSync(entry, 'utf8') : '';
+          if (!/^Exec=.* --background$/m.test(text)) throw new Error(`The sign-in entry was ${JSON.stringify(text)}`);
+          started = `wrote its sign-in entry, with "--background", into the folder the test chose (${path.relative(work, entry)})`;
+        } else {
+          if (requests.length !== 1 || requests[0].openAtLogin !== true || !requests[0].args?.includes('--background')) throw new Error(`To Do asked to start with the computer with ${JSON.stringify(requests)}`);
+          started = `asked to start with the computer with ${JSON.stringify(requests[0])}, which the test noted instead of making`;
+        }
+        if (internet.asked.length !== asked) throw new Error(`Reminders asked the internet for: ${JSON.stringify(internet.asked.slice(asked))}`);
+        return `on "${words.whileClosed}", the "while To Do is closed" switch turned reminders on and To Do ${started}; with a reminder for ${remindAt}, closing the window (${closed}) left To Do running with no window, and at that time the program itself marked the reminder as shown in reminders.json (${shown.shown.length} shown, ${shown.items.length} still to come), with nothing asked of the internet. Whether the desktop drew the notification was not seen: the test computers have no one to look at the screen.`;
+      } finally {
+        await main.run(inMain(restoreStartWithComputer)).catch(() => {});
+        main.close();
+      }
+    });
     page.close();
     await cutPower(child);
 
@@ -756,7 +857,7 @@ async function main() {
   console.log(`No offline acceptance case failed on ${label} (${report.platform}).${open.length ? ` Not passed and recorded as such: ${open.join(', ')}.` : ''}`);
 }
 
-module.exports = { findWords, marker, openProduct, answerSaveWindows, restoreSaveWindows, answerOpenWindows, restoreOpenWindows };
+module.exports = { keepStartWithComputerHere, restoreStartWithComputer, findWords, marker, openProduct, answerSaveWindows, restoreSaveWindows, answerOpenWindows, restoreOpenWindows };
 
 if (require.main === module)
   main().then(
