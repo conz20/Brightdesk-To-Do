@@ -4,6 +4,16 @@
 **Scope:** This standalone application only. Brightdesk Suite is separate.  
 **Current overall state:** **Not yet evidenced**.
 
+## Settings in one place, 2 January 2027
+
+Branch `feat/settings`, made from `94693ce9648de0afff8e0dce62c919b05ea3d565`.
+
+- **What it does:** File, Options shows every setting as groups of pages, with a search. Each switch is kept on this computer. Nothing here makes a request.
+- **Commands and results (Linux x86_64 container, Node.js 26.15.1, Electron from package-lock):**
+  - `npm test`: 612 tests: 583 passed, 0 failed, 29 skipped.
+  - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a node --test tests/settings-pages.e2e.test.js`: 1 of 1 passed. In a real window with the network off, every page opens, every switch is turned over and back, and search finds a setting. No request was attempted.
+- **Windows and macOS:** outstanding until the checks have run there.
+
 ## Rust native support inventory
 
 A Rust Cargo workspace, N-API 8 `brightdesk-engine`, `src/rust-engine.js`, JavaScript fallback, preload/main IPC, native build script and `rust:*` package scripts are present. Current exports include source chunking/analysis and embedding-vector normalisation/similarity/ranking. Actual use in To Do recurring-task/due-date/reminder workflows and measured benefit are not yet evidenced.

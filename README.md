@@ -131,6 +131,7 @@ The selection is stored as an app-level display preference in the existing local
 
 - Work in the To Do window: views with counts at the side, tasks on a drawn garden, Add a task at the bottom, and a side pane for the due date, priority and note.
 - Changes in the side pane are kept as you make them. Tasks can be saved as a CSV file.
+- **Settings in one place**: **File, Options** shows every setting as groups of pages with a picture, and **Search settings** finds any of them by its name in your language or in English.
 - Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
 - Undo and Redo take back any change, one step at a time.
 - **Reminders while To Do is closed**: turn this on under Remind me. To Do then starts with your computer and waits in the notification area, and a click on a reminder opens its task. It is off until you choose it, and it works without the internet.
