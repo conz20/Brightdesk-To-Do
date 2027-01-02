@@ -160,7 +160,7 @@ The selection is stored as an app-level display preference in the existing local
 - **Letters for every ribbon button** on Windows and Linux: press Alt to see a letter over each tab, then press the letters shown to use a button without the mouse. Esc goes back a step and Alt puts them away.
 - **More keyboard shortcuts**: F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Email your work as text, or save a PDF to attach. To Do opens your own email program; you choose who it goes to and press Send.
-- Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux.
+- Choose Light, Dark or Use system setting. The same design is used on Windows, macOS and Linux.
 - Split a task into steps and tick them off one by one. The task shows how many are done.
 - Repeat a task every day, on weekdays, every week, every month or every year. Finishing it adds the next one, with its steps ready to do again.
 - The program starts properly when it is installed on Windows. A setting that installed copies do not have could stop it from opening.
