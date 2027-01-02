@@ -376,6 +376,9 @@ If the To Do window stops working, `src/frame/window-recovery.js` says so and of
 When a save fails, closing the window says so and keeps it open until the work is saved or the person chooses otherwise. The question is in the language chosen for the menus.
 
 Saved work that cannot be read is never written over. Brightdesk To Do keeps the damaged copy on this computer, starts without it, says so in the chosen language and offers to save the copy as a file. The next damaged copy takes its place.
+### Long lists
+
+A list with many tasks stays quick to change: To Do finds the tasks once for each drawing. `npm run test:offline` checks this in the real window with 500 tasks.
 
 ### Language files after an update
 
