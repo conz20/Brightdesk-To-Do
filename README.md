@@ -473,6 +473,8 @@ The test runs To Do from its source code. The installed spelling check explicitl
 
 `tests/installed-acceptance.test.js` proves the stand-in internet catches customer words in an address, a header or the start of a secure connection, that the marker words are never read as dates, and that the reminder file rules above hold. Update checks against a real release have not been tested, so the offline-first status stays **In progress**.
 
+The check ends the program at once, like a power cut, and waits until it has really ended. Windows can report an error when a part of the program has just closed by itself; that alone no longer fails the check. `tests/installed-check-clean-up.test.js` proves this, and that a program still running after 15 seconds does fail it.
+
 ## The former Suite
 
 Brightdesk To Do is a product of its own. The former Suite's welcome page, product list and product centre have been removed. If saved settings cannot be read, To Do still opens. The hidden screens of the other nine products and the code behind them have been removed too. Work that an earlier version saved for them is kept on the computer as it was.
