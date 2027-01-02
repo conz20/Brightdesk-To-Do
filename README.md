@@ -131,6 +131,8 @@ The selection is stored as an app-level display preference in the existing local
 
 - Work in the To Do window: views with counts at the side, tasks on a drawn garden, Add a task at the bottom, and a side pane for the due date, priority and note.
 - Changes in the side pane are kept as you make them. Tasks can be saved as a CSV file.
+- **Settings in one place**: **File, Options** shows every setting as groups of pages with a picture, and **Search settings** finds any of them by its name in your language or in English. Cmd+comma on a Mac and Ctrl+comma on Windows and Linux open it too.
+- **Ribbon and toolbar**: under File, Options, **Ribbon** shows everything on the ribbon. An arrow opens each group, and every button has the same picture as on the ribbon. **Quick Access Toolbar** adds up to 12 buttons of the ribbon to the small ones in the title bar, and can move or remove them. The three dots in the title bar go straight there. The choices are kept on this computer.
 - Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
 - Undo and Redo take back any change, one step at a time.
 - **Reminders while To Do is closed**: turn this on under Remind me. To Do then starts with your computer and waits in the notification area, and a click on a reminder opens its task. It is off until you choose it, and it works without the internet.
@@ -205,6 +207,7 @@ Press F1 (Fn+F1 on a Mac) to see this list while you work.
 | Save | Cmd+S | Ctrl+S | Ctrl+S |
 | Open a file | Cmd+O | Ctrl+O | Ctrl+O |
 | Print | Cmd+P | Ctrl+P | Ctrl+P |
+| Options | Cmd+, | Ctrl+, | Ctrl+, |
 | Undo | Cmd+Z | Ctrl+Z | Ctrl+Z |
 | Redo | Cmd+Y | Ctrl+Y | Ctrl+Y |
 | Cut | Cmd+X | Ctrl+X | Ctrl+X |
@@ -257,7 +260,7 @@ Once installed, this product uses the internet for two things: to check for, dow
 
 ## GitHub-hosted CI
 
-Pull-request product tests and README checks run on GitHub-hosted Ubuntu. The workflow uses the pinned Node.js 26.15.1 and Rust 1.100.1 toolchains, builds and tests the native engine, runs product tests and release preflight, and pins third-party Actions to immutable commit SHAs. No self-hosted runner, personal computer or paid overage is permitted.
+Pull-request product tests and README checks run on GitHub-hosted Ubuntu. The workflow uses the pinned Node.js 26.15.1 and Rust 1.101.0 toolchains, builds and tests the native engine, runs product tests and release preflight, and pins third-party Actions to immutable commit SHAs. No self-hosted runner, personal computer or paid overage is permitted.
 
 
 ## Installer and platform verification
@@ -275,7 +278,7 @@ A platform is complete only after the matching current-version artifacts and SHA
 
 ### Brightdesk To Do on a Mac
 
-The Mac installers are offered to customers once Apple has approved them and one has opened with no warning on a real Mac. Nobody is asked to change a security setting. macOS asks once for the microphone the first time you dictate.
+The Mac installers are offered to customers once Apple has approved them and one has opened with no warning on a real Mac. Nobody is asked to change a security setting. macOS asks once for the microphone the first time you dictate. The last screen of the Mac installer appears in the language your Mac uses; any language Brightdesk To Do does not offer shows English.
 
 A check for updates sends nothing about you, your work or your computer: `tests/update-privacy.test.js` checks this.
 
@@ -301,7 +304,7 @@ App Centre preview cards now use a shared Brightdesk placeholder when a local pr
 
 ## Current desktop runtime
 
-The desktop application uses Electron **45.8.2** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.15.1 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.24.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
+The desktop application uses Electron **45.8.3** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.15.1 LTS**; repositories with the shared native engine also use Rust **1.101.0**. Electron bundles Node.js **24.24.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**.
 
 ## Desktop installer workflow
 
@@ -351,11 +354,13 @@ Saving and exporting never write into the old file. `src/safe-save.js` writes a 
 
 On Windows and Linux, Electron's built-in spell checker used to download dictionaries from a Google server when the program opened. `src/spellcheck-network.js` stops that. English word lists (Australia, Canada, United Kingdom and United States) come with Brightdesk To Do in `src/spelling/` instead, and `src/bundled-spelling.js` puts them where the checker looks. Spelling follows the English of the computer. Windows uses its own list where it has one. macOS uses its own spell checker.
 
-Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). The selected proofing language is applied to the To Do task workspace itself, so current and newly-created task fields inherit the right language; this is especially important on macOS, where the native checker chooses its dictionary from the text's language tag. There is no "add to dictionary" yet. There are also lists for French, German, Spanish, Italian, Russian, Turkish, Dutch, Swedish, Greek, Persian, Hebrew, Romanian and Danish. Windows checks other languages where it has them. Linux does not. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
+Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). The selected proofing language is applied to the To Do task workspace itself, so current and newly-created task fields inherit the right language; this is especially important on macOS, where the native checker chooses its dictionary from the text's language tag. There is no "add to dictionary" yet. There are also lists for French, German, Spanish, Italian, Russian, Turkish, Dutch, Swedish, Greek, Persian, Hebrew, Romanian, Danish, Czech, Indonesian, Korean, Norwegian, Polish, Brazilian Portuguese, Slovak, Ukrainian and Vietnamese. Windows checks other languages where it has them. Linux does not. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
 
-The word lists are the files Electron publishes with version 45.8.2 (`src/spelling/files.json` has their SHA-256). The English ones are made from SCOWL. Their licences are beside them.
+The word lists are the files Electron publishes with version 45.8.3 (`src/spelling/files.json` has their SHA-256). The English ones are made from SCOWL. Their licences are beside them.
 
-The lists for French, Italian, Russian, Dutch, Swedish, Persian and Romanian are also the files Electron publishes. Those for German, Spanish, Turkish, Greek, Hebrew and Danish are made from the makers' own files with Chromium's converter. `src/spelling/more-languages.json` has their SHA-256 and licences, `README-more-languages.txt` has the notes of their makers, and the source files are in Brightdesk-Localization. `src/more-spelling.js` puts a list where the checker looks when its language is chosen.
+The lists for French, Italian, Russian, Dutch, Swedish, Persian and Romanian are also the files Electron publishes. Those for German, Spanish, Turkish, Greek, Hebrew and Danish are made from the makers' own files with Chromium's converter, and so are those for Czech, Indonesian, Korean, Norwegian, Polish, Brazilian Portuguese, Slovak, Ukrainian and Vietnamese, from the packages of Ubuntu 24.04. `src/spelling/more-languages.json` has their SHA-256 and licences, `README-more-languages.txt` has the notes of their makers, and the source files are in Brightdesk-Localization. `src/more-spelling.js` puts a list where the checker looks when its language is chosen.
+
+Arabic, Filipino, Finnish, Hungarian, Malay and Urdu are checked by `src/own-spelling.js` on Windows and Linux, because the built-in checker has no good list for them. It runs Hunspell, the engine LibreOffice and Firefox use, in a thread of its own on this computer. `src/own-spelling/` has the engine, the lists and their licences, and each file's SHA-256 is checked before use. With these, 37 of the 60 languages have spelling.
 
 ### Saved work after a sudden stop
 
@@ -364,6 +369,19 @@ The lists for French, Italian, Russian, Dutch, Swedish, Persian and Romanian are
 ### Linux installer names
 
 Linux builds are named `…-x86_64.AppImage` and `…-amd64.deb`. The installer check and the in-product download expected `x64`, which is never produced, so the check failed and the download address was wrong. Both now use the real names.
+
+### A window that stops
+
+If the To Do window stops working, `src/frame/window-recovery.js` says so and offers **Restart** and **Close**. Before this, the window stayed blank without a word. Restart opens the window again with the saved work. Changes that had not been saved, with AutoSave off, may be lost, and the message says so. After three stops within two minutes, it also says what else to try. The message is in the language chosen for the menus, and in English if those words cannot be read. Nothing is sent anywhere.
+
+`tests/window-recovery.e2e.test.js` stops the real window by force and looks for the saved work afterwards. It runs with the offline acceptance tests.
+
+When a save fails, closing the window says so and keeps it open until the work is saved or the person chooses otherwise. The question is in the language chosen for the menus.
+
+Saved work that cannot be read is never written over. Brightdesk To Do keeps the damaged copy on this computer, starts without it, says so in the chosen language and offers to save the copy as a file. The next damaged copy takes its place.
+### Long lists
+
+A list with many tasks stays quick to change: To Do finds the tasks once for each drawing. `npm run test:offline` checks this in the real window with 500 tasks.
 
 ### Language files after an update
 
@@ -457,17 +475,19 @@ The test runs To Do from its source code. The installed spelling check explicitl
 
 `tests/installed-acceptance.test.js` proves the stand-in internet catches customer words in an address, a header or the start of a secure connection, that the marker words are never read as dates, and that the reminder file rules above hold. Update checks against a real release have not been tested, so the offline-first status stays **In progress**.
 
+The check ends the program at once, like a power cut, and waits until it has really ended. Windows can report an error when a part of the program has just closed by itself; that alone no longer fails the check. `tests/installed-check-clean-up.test.js` proves this, and that a program still running after 15 seconds does fail it.
+
 ## The former Suite
 
-Brightdesk To Do is a product of its own. The former Suite's welcome page, product list and product centre have been removed. If saved settings cannot be read, To Do still opens.
+Brightdesk To Do is a product of its own. The former Suite's welcome page, product list and product centre have been removed. If saved settings cannot be read, To Do still opens. The hidden screens of the other nine products and the code behind them have been removed too. Work that an earlier version saved for them is kept on the computer as it was.
 
 ## While the window opens
 
 Nothing is drawn until the Brightdesk To Do window has started. Before this, the page the window is built from showed for a moment each time the window opened.
 
-## When the Mac checks run
+## When the checks run
 
-The tests run on every change to Brightdesk To Do, on Linux and, for the window and font tests, on Windows too. The Windows and Linux installers and voice parts are built once a day, early in the morning Sydney time, and in runs started by hand. A release always builds its own installers first, and checks them and their voice parts. Building them on every change held all work up for hours, so a fault in an installer can take up to a day to show. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. A narrowly scoped repair branch may also opt into macOS and Intel Mac verification when a Mac-only fault needs direct validation. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
+Every check runs on every change to Brightdesk To Do, on Windows, on macOS (Apple silicon and an Intel Mac) and on Linux: the tests, and the installers, which are built, installed and used offline, with their voice parts. The same checks also run once a day, early in the morning Sydney time, and in runs started by hand. A release builds and checks its own installers and their voice parts before anything is published. The owner asked for no check to be skipped, so a change can wait longer for GitHub's machines.
 
 ### Dependency security note
 
@@ -476,3 +496,4 @@ The build-time `js-yaml` dependency is locked to patched version `4.3.3` to addr
 ## Ready to type in straight away
 
 Brightdesk To Do shows your work before the computer has finished listing its fonts, which can take many seconds. What you type meanwhile stays when the fonts arrive. `tests/slow-start.e2e.test.js` covers it in the real product.
+
