@@ -20,7 +20,7 @@
 This repository contains the desktop source for Brightdesk To Do. Electron hosts the desktop interface, the product module is maintained in `src/todo-service.js`, and the professional visual system is loaded from `src/design-system.css`. The image above is a vector drawing of the real window.
 
 - [Desktop interface](src/index.html)
-- The ribbon always fits the window: when it is narrow, small buttons keep only their icons (their names stay as tips), then whole groups fold into one button that opens them.
+- The ribbon always fits the window: when it is narrow, small buttons keep only their icons (their names stay as tips), then whole groups fold into one button that opens them. It does this as soon as the ribbon is drawn, so the page under it stays still and a click lands where it was aimed.
 - [Brightdesk To Do feature module](src/todo-service.js)
 - [Brightdesk visual system](src/design-system.css)
 - [Interface integration tests](tests/todo-ui-integration.test.js)
@@ -132,7 +132,7 @@ The selection is stored as an app-level display preference in the existing local
 - Work in the To Do window: views with counts at the side, tasks on a drawn garden, Add a task at the bottom, and a side pane for the due date, priority and note.
 - Changes in the side pane are kept as you make them. Tasks can be saved as a CSV file.
 - **Settings in one place**: **File, Options** shows every setting as groups of pages with a picture, and **Search settings** finds any of them by its name in your language or in English. Cmd+comma on a Mac and Ctrl+comma on Windows and Linux open it too.
-- **Ribbon and toolbar**: under File, Options, **Ribbon** shows everything on the ribbon. An arrow opens each group, and every button has the same picture as on the ribbon. **Quick Access Toolbar** adds up to 12 buttons of the ribbon to the small ones in the title bar, and can move or remove them. The three dots in the title bar go straight there. The choices are kept on this computer.
+- **Ribbon and toolbar**: under File, Options, **Ribbon** shows everything on the ribbon. An arrow opens each group, and every button has the same picture as on the ribbon. **Quick Access Toolbar** is the same list: a tick puts a button in the title bar, up to 12 of them, and without the tick it is gone. Nothing moves out of its group. The three dots in the title bar go straight there. The choices are kept on this computer.
 - Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
 - Undo and Redo take back any change, one step at a time.
 - **Reminders while To Do is closed**: turn this on under Remind me. To Do then starts with your computer and waits in the notification area, and a click on a reminder opens its task. It is off until you choose it, and it works without the internet.
